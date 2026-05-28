@@ -22,4 +22,7 @@ export const tokens = {
   radius: 'var(--kit-radius, 12px)',
   radiusSm: 'var(--kit-radius-sm, 8px)',
   gap: 'var(--kit-gap, 12px)',
+  // Game-scene map backdrop (creators override per theme).
+  colorSceneSky: 'var(--kit-color-scene-sky, #1b2030)',
+  colorSceneGround: 'var(--kit-color-scene-ground, #20262e)',
 } as const;

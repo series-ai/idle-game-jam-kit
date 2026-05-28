@@ -17,6 +17,9 @@
   --kit-color-soft: #e8b873;
   --kit-color-premium: #6fc9b5;
   --kit-color-prestige: #d9a6ff;
+  /* Map backdrop — warm dusk sky over an earthy street. */
+  --kit-color-scene-sky: #3a2c1e;
+  --kit-color-scene-ground: #4a3a22;
 
   /* Fill the viewport so the tab bar is always pinned to the bottom regardless
      of how tall the active screen's content is. dvh handles mobile browser

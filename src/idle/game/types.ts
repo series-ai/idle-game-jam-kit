@@ -14,6 +14,8 @@ export interface GeneratorDef {
   name: string;
   /** Display glyph/emoji for the generator card (cosmetic). */
   icon?: string;
+  /** Placement on the game-scene map: normalized 0..1 coordinates (cosmetic). */
+  scene?: { x: number; y: number };
   /** Soft-currency cost of the first level. */
   baseCost: number;
   /** Geometric cost growth per level (1.07–1.15 per idle-design rule 3). */

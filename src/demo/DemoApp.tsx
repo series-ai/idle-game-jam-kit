@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createGameStore, type GameStoreApi } from '../idle/game/store';
 import { GameProvider } from '../idle/game/GameContext';
 import { useGameRuntime } from '../idle/game/useGameRuntime';
-import { GeneratorWall } from '../idle/components/GeneratorWall';
+import { GameScene } from '../idle/scene/GameScene';
 import { WelcomeBackModal } from '../idle/offline-progress/WelcomeBackModal';
 import { isRewardedAdReady, presentRewardedAd } from '../services/ads';
 import { tokens } from '../idle/ui/tokens';
@@ -61,7 +61,7 @@ export function DemoApp() {
     <GameProvider store={store}>
       <div className="slow-pour-root" style={{ display: 'flex', flexDirection: 'column' }}>
         <div style={{ flex: 1, minHeight: 0 }}>
-          {tab === 'play' && <GeneratorWall />}
+          {tab === 'play' && <GameScene />}
           {tab === 'shop' && <ShopScreen />}
           {tab === 'prestige' && <PrestigeScreen />}
           {tab === 'profile' && <ProfileScreen />}

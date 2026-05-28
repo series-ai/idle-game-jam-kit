@@ -52,3 +52,29 @@
 .kit-levelup-flash {
   animation: kit-levelup 400ms ease-out;
 }
+
+/* Floating earnings that rise and fade (collect / payout). */
+@keyframes kit-float-up {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-32px);
+    opacity: 0;
+  }
+}
+.kit-float-up {
+  animation: kit-float-up 900ms ease-out forwards;
+}
+
+/* Gentle idle bob for active scene buildings. */
+@keyframes kit-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
