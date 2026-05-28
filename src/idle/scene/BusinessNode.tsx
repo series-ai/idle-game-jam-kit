@@ -13,6 +13,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGeneratorCard } from '../game/useGeneratorCard';
 import { formatBigNumber } from '../big-number/format';
+import { ProductionBar } from '../juice/ProductionBar';
 import { tokens } from '../ui/tokens';
 import type { GeneratorDef } from '../game/types';
 
@@ -95,6 +96,13 @@ export function BusinessNode({ def, onSelect }: { def: GeneratorDef; onSelect: (
           {c.locked ? 'Build' : `Lv. ${c.level}`}
         </span>
       </button>
+
+      {/* always-visible production progress for a built business */}
+      {!c.locked && (
+        <div style={{ marginTop: 3, padding: '0 2px' }}>
+          <ProductionBar looping={c.automated} cycleSeconds={def.baseDurationSeconds} progress={c.cycleProgress} />
+        </div>
+      )}
 
       {/* tap-to-collect coin for a manual building with output waiting */}
       {c.canCollect && (

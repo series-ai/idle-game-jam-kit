@@ -24,6 +24,8 @@ describe('BusinessNode', () => {
       </GameProvider>,
     );
     expect(screen.getByText('Build')).toBeInTheDocument();
+    // a not-yet-built business shows no production bar
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
   });
 
   it('shows the level for an active business and a collect coin when output waits', () => {
@@ -37,6 +39,8 @@ describe('BusinessNode', () => {
       </GameProvider>,
     );
     expect(screen.getByText('Lv. 3')).toBeInTheDocument();
+    // a built business always shows its production bar
+    expect(screen.getByRole('progressbar')).toBeInTheDocument();
     const coin = screen.getByRole('button', { name: /collect from camp kettle/i });
     fireEvent.click(coin);
     expect(store.getState().ledger.soft).toBe(5);

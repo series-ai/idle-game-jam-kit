@@ -21,8 +21,13 @@ interface ProductionBarProps {
 
 export function ProductionBar({ progress = 0, looping = false, cycleSeconds = 3, color }: ProductionBarProps) {
   const fill = color ?? tokens.colorSoft;
+  const clamped = Math.min(Math.max(progress, 0), 1);
   return (
     <div
+      role="progressbar"
+      aria-valuemin={0}
+      aria-valuemax={1}
+      aria-valuenow={looping ? undefined : clamped}
       style={{
         height: 4,
         width: '100%',
