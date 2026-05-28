@@ -59,7 +59,7 @@ export function DemoApp() {
 
   return (
     <GameProvider store={store}>
-      <div className="slow-pour-root" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+      <div className="slow-pour-root" style={{ display: 'flex', flexDirection: 'column' }}>
         <div style={{ flex: 1, minHeight: 0 }}>
           {tab === 'play' && <GeneratorWall />}
           {tab === 'shop' && <ShopScreen />}

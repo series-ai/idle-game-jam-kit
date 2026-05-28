@@ -18,7 +18,11 @@
   --kit-color-premium: #6fc9b5;
   --kit-color-prestige: #d9a6ff;
 
-  height: 100%;
+  /* Fill the viewport so the tab bar is always pinned to the bottom regardless
+     of how tall the active screen's content is. dvh handles mobile browser
+     chrome; #root centers this column horizontally. */
+  height: 100dvh;
+  width: 100%;
   background: var(--kit-color-bg);
   color: var(--kit-color-text);
   font-family: system-ui, -apple-system, sans-serif;
