@@ -217,6 +217,21 @@ describe('claimDailyGift', () => {
   });
 });
 
+describe('grantCurrency', () => {
+  it('credits premium directly (e.g. an IAP grant)', () => {
+    const store = freshStore(0);
+    store.getState().grantCurrency('premium', 25);
+    expect(store.getState().ledger.premium).toBe(25);
+  });
+
+  it('credits soft through the capped, lifetime-tracked path', () => {
+    const store = freshStore(0);
+    store.getState().grantCurrency('soft', 5000);
+    expect(store.getState().ledger.soft).toBe(5000);
+    expect(store.getState().lifetimeSoftEarned).toBe(5000);
+  });
+});
+
 describe('applyOfflineGain', () => {
   it('credits soft currency and tracks it as lifetime earnings', () => {
     const store = freshStore(0);

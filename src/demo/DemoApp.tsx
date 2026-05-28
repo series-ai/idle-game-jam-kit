@@ -3,7 +3,7 @@
  *
  * Creates the game store from the demo's generator content, wires it to the SDK
  * service layer via useGameRuntime (save/load, offline accrual, lifecycle), and
- * renders the play surface plus the welcome-back offline modal.
+ * renders the tabbed play surface plus the welcome-back offline modal.
  *
  * `src/App.tsx` is a one-line re-export of this — the kit's single indirection
  * point. Delete this file + repoint App.tsx to build from primitives directly.
@@ -15,9 +15,21 @@ import { useGameRuntime } from '../idle/game/useGameRuntime';
 import { GeneratorWall } from '../idle/components/GeneratorWall';
 import { WelcomeBackModal } from '../idle/offline-progress/WelcomeBackModal';
 import { isRewardedAdReady, presentRewardedAd } from '../services/ads';
+import { tokens } from '../idle/ui/tokens';
+import { ShopScreen } from './screens/ShopScreen';
+import { PrestigeScreen } from './screens/PrestigeScreen';
+import { ProfileScreen } from './screens/ProfileScreen';
 import { SLOW_POUR_GENERATORS } from './content/generators';
 import '../idle/ui/kit.css';
 import './theme/slowPour.css';
+
+type TabId = 'play' | 'shop' | 'prestige' | 'profile';
+const TABS: { id: TabId; label: string; icon: string }[] = [
+  { id: 'play', label: 'Play', icon: '☕' },
+  { id: 'shop', label: 'Shop', icon: '🛒' },
+  { id: 'prestige', label: 'Prestige', icon: '✨' },
+  { id: 'profile', label: 'Profile', icon: '👤' },
+];
 
 export function DemoApp() {
   const storeRef = useRef<GameStoreApi | null>(null);
@@ -28,6 +40,7 @@ export function DemoApp() {
 
   const { offline, dismissOffline } = useGameRuntime(store);
   const [adReady, setAdReady] = useState(false);
+  const [tab, setTab] = useState<TabId>('play');
 
   useEffect(() => {
     isRewardedAdReady('offline_boost_2x')
@@ -46,8 +59,40 @@ export function DemoApp() {
 
   return (
     <GameProvider store={store}>
-      <div className="slow-pour-root" style={{ height: '100%' }}>
-        <GeneratorWall />
+      <div className="slow-pour-root" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+        <div style={{ flex: 1, minHeight: 0 }}>
+          {tab === 'play' && <GeneratorWall />}
+          {tab === 'shop' && <ShopScreen />}
+          {tab === 'prestige' && <PrestigeScreen />}
+          {tab === 'profile' && <ProfileScreen />}
+        </div>
+
+        <nav style={{ display: 'flex', background: tokens.colorSurface, borderTop: `1px solid ${tokens.colorSurfaceAlt}` }}>
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              onClick={() => setTab(t.id)}
+              style={{
+                flex: 1,
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: 2,
+                padding: '8px 0',
+                border: 'none',
+                background: 'transparent',
+                cursor: 'pointer',
+                color: tab === t.id ? tokens.colorAccent : tokens.colorTextDim,
+                fontSize: 11,
+                fontWeight: tab === t.id ? 700 : 400,
+              }}
+            >
+              <span style={{ fontSize: 18 }}>{t.icon}</span>
+              {t.label}
+            </button>
+          ))}
+        </nav>
+
         {offline && (
           <WelcomeBackModal
             gain={offline.softGain}

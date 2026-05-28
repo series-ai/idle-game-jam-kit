@@ -49,6 +49,7 @@ export interface GameActions {
   breakPiggyBank(): number;
   claimDailyGift(nowMs: number, rewards: readonly DailyReward[]): DailyReward | null;
   applyOfflineGain(amount: number): void;
+  grantCurrency(id: 'soft' | 'premium' | 'prestige', amount: number): void;
   setLastSessionEnd(ms: number): void;
 }
 
@@ -240,6 +241,17 @@ export function createGameStore(
         const state = get();
         const { ledger, credited } = creditSoft(state.ledger, amount);
         set({ ledger, lifetimeSoftEarned: state.lifetimeSoftEarned + credited });
+      },
+
+      grantCurrency(id, amount) {
+        if (amount <= 0) return;
+        const state = get();
+        if (id === 'soft') {
+          const { ledger, credited } = creditSoft(state.ledger, amount);
+          set({ ledger, lifetimeSoftEarned: state.lifetimeSoftEarned + credited });
+        } else {
+          set({ ledger: addCurrency(state.ledger, id, amount) });
+        }
       },
 
       setLastSessionEnd(ms) {
