@@ -1,14 +1,19 @@
 import { StrictMode } from 'react';
 import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import RundotGameAPI from '@series-inc/rundot-game-sdk/api';
 import App from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { theme, applyTheme } from './theme';
+import { installUnhandledRejectionGuard } from './services/_runtime';
+import { track } from './services/analytics';
+
+// Last-resort net so a single missed .catch() on an SDK call can't crash the
+// host. Per-call wrapping in src/services/* is still the real defense.
+installUnhandledRejectionGuard();
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
-  throw new Error('[run-template-2d-react] Root element not found');
+  throw new Error('[idle-game-jam-kit] Root element not found');
 }
 
 const root = createRoot(rootElement);
@@ -19,24 +24,12 @@ const render = (node: ReactNode) => {
 
 applyTheme(theme);
 
-RundotGameAPI.lifecycles.onPause(() => {
-  RundotGameAPI.analytics.recordCustomEvent('game_paused');
-});
-RundotGameAPI.lifecycles.onResume(() => {
-  RundotGameAPI.analytics.recordCustomEvent('game_resumed');
-});
-RundotGameAPI.lifecycles.onSleep(() => {
-  RundotGameAPI.analytics.recordCustomEvent('game_sleep');
-});
-RundotGameAPI.lifecycles.onQuit(() => {
-  RundotGameAPI.analytics.recordCustomEvent('game_quit');
-});
-
 render(
   <ErrorBoundary>
     <App />
   </ErrorBoundary>,
 );
 
-RundotGameAPI.analytics.recordCustomEvent('app_loaded');
-RundotGameAPI.analytics.trackFunnelStep(1, 'app_loaded', 'session', 1);
+// Game lifecycle (pause/resume/save) is owned by useGameRuntime; this is just
+// the boot beacon. track() is fire-and-forget and self-catching.
+track('game_opened', { entry_point: 'boot' });
