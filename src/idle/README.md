@@ -10,15 +10,25 @@ intent behind each lives in [`docs/idle-design.md`](../../docs/idle-design.md)
 ```
 src/idle/
 ├── game/        core, non-toggleable: store (Zustand), types, persistence,
-│                React context (GameProvider/useGame), runtime (save/offline/tick)
+│                React context (GameProvider/useGame), runtime (save/offline/tick),
+│                and useGeneratorCard — the headless per-generator hook
 ├── economy/     pure cost-curve + production math (used by many modules)
+├── scene/       the map skin: GameScene + BusinessNode + GeneratorDetailSheet
+├── juice/       motion primitives: ProductionBar, useCountUp
+├── components/  the list skin: GeneratorCard + GeneratorWall
 ├── ui/          shared visual tokens + animations (reskinnable via CSS vars)
 └── <module>/    one folder per toggleable module (below)
 ```
 
 State flows one way: pure logic → `game/store.ts` (the only mutator) → React
-components via `useGame`. SDK access is never here — it lives in
-[`src/services/*`](../services) and is wired in through `game/useGameRuntime.ts`.
+components via `useGame` / `useGeneratorCard`. SDK access is never here — it lives
+in [`src/services/*`](../services) and is wired in through `game/useGameRuntime.ts`.
+
+**Two skins, one brain.** `GameScene` (businesses on a map) and `GeneratorWall`
+(a list of cards) are both thin renderers over the headless `useGeneratorCard`
+hook. Build a third skin — your own canvas/sprite — by writing a component
+against that hook and placing it with `def.scene`. See
+[`docs/primitives-guide.md`](../../docs/primitives-guide.md).
 
 ## Modules
 

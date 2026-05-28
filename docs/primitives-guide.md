@@ -53,21 +53,53 @@ export default function App() {
 `useGameRuntime` returns `{ offline, dismissOffline }` if you want to render the
 `WelcomeBackModal` yourself.
 
-## 4. Compose the UI from primitives
+## 4. Pick a skin — or build your own
 
-Either drop in the prebuilt screen:
+The kit ships **two presentations of the same game**, both driven by the same
+state, so you choose how your game looks without rewriting mechanics:
 
 ```tsx
-import { GeneratorWall } from './idle/components/GeneratorWall';
-// <GeneratorWall /> — CurrencyHud + ActionRibbon + cards + prestige + piggy + flyby
+import { GameScene } from './idle/scene/GameScene';        // businesses on a map (Idle-Frontier style)
+import { GeneratorWall } from './idle/components/GeneratorWall'; // a list of cards (AdCap style)
 ```
 
-…or build your own from the parts:
+### The headless seam — build any presentation
+
+Both skins are thin renderers over one headless hook, `useGeneratorCard(def)`,
+which returns display data + bound actions and **no JSX**:
+
+```tsx
+const c = useGeneratorCard(def);
+// { level, locked, automated, ratePerSec, pending, cycleProgress,
+//   canCollect, collect(), managerCost, canHire, hire(),
+//   buyMode, setBuyMode, buyQty, buyCost, canBuy, buy() }
+```
+
+To build a *visually distinctive* game — your own card, an isometric building, a
+`<canvas>`/Pixi sprite — write your own component against this hook and place it
+with `def.scene = { x, y }`. You never re-derive the economy math. That's the
+difference between fighting the kit and building on it:
+
+```tsx
+function MyBuilding({ def }) {
+  const c = useGeneratorCard(def);
+  return <MySprite level={c.level} active={!c.locked} onTap={c.buy} />;
+}
+```
+
+`BusinessNode` (the kit's map building) is ~120 lines of positioned DOM — copy it
+as a starting point, or swap in a real render engine against the same hook.
+
+### Or drop in / compose the prebuilt parts:
 
 | Primitive | Import | Purpose |
 |---|---|---|
-| `CurrencyHud` | `idle/currency/CurrencyHud` | three-currency display |
-| `GeneratorCard` | `idle/components/GeneratorCard` | one generator (bulk-buy, collect, hire) |
+| `useGeneratorCard` | `idle/game/useGeneratorCard` | **headless** per-generator data + actions (build any skin on this) |
+| `GameScene` | `idle/scene/GameScene` | map skin — businesses placed via `def.scene` |
+| `BusinessNode` | `idle/scene/BusinessNode` | one generator as a placed building (copy to customize) |
+| `GeneratorDetailSheet` | `idle/scene/GeneratorDetailSheet` | tap-in upgrade panel |
+| `CurrencyHud` | `idle/currency/CurrencyHud` | three-currency display (count-up + icons) |
+| `GeneratorCard` | `idle/components/GeneratorCard` | list skin — one generator (bulk-buy, collect, hire) |
 | `ActionRibbon` | `idle/action-ribbon/ActionRibbon` | ROI-ranked next actions |
 | `PrestigeBar` | `idle/prestige/PrestigeBar` | multiplier + narrative-beat reset |
 | `PiggyBankWidget` | `idle/piggy-bank/PiggyBankWidget` | premium accumulator |
@@ -75,9 +107,10 @@ import { GeneratorWall } from './idle/components/GeneratorWall';
 | `ManagerCardSheet` | `idle/manager-cards/ManagerCardSheet` | manager collection |
 | `WelcomeBackModal` | `idle/offline-progress/WelcomeBackModal` | offline claim |
 | `FlybyLayer` | `idle/flyby/FlybyLayer` | microevent scheduler |
+| `ProductionBar` / `useCountUp` | `idle/juice/*` | motion: production fill + counter tick-up |
 
-Read state with `useGame(selector)` and call actions with `useGameActions()` (both
-from `idle/game/GameContext`).
+For one generator, prefer `useGeneratorCard(def)`. For broad reads/writes, use
+`useGame(selector)` + `useGameActions()` (both from `idle/game/GameContext`).
 
 ## 5. Reach for the pure logic directly
 
