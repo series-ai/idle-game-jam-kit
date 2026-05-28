@@ -23,7 +23,8 @@ export function PrestigeScreen() {
   const lifetime = useGame((s) => s.lifetimeSoftEarned);
   const prestige = useGame((s) => s.ledger.prestige);
   const count = useGame((s) => s.prestigeCount);
-  const earned = prestigeCurrencyEarned(lifetime);
+  const tuning = useGame((s) => s.tuning);
+  const earned = prestigeCurrencyEarned(lifetime, tuning.prestigeDivisor);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: tokens.gap, height: '100%', background: tokens.colorBg, padding: tokens.gap, boxSizing: 'border-box', overflowY: 'auto' }}>
@@ -32,9 +33,9 @@ export function PrestigeScreen() {
       <div style={{ padding: tokens.gap, background: tokens.colorSurface, borderRadius: tokens.radius }}>
         <Stat label="Earned this run" value={formatBigNumber(lifetime)} />
         <Stat label="Prestige currency now" value={String(prestige)} />
-        <Stat label="Current multiplier" value={`×${prestigeMultiplier(prestige).toFixed(1)}`} />
+        <Stat label="Current multiplier" value={`×${prestigeMultiplier(prestige, tuning.prestigeMultiplierPerPoint).toFixed(1)}`} />
         <Stat label="Would earn on reset" value={`+${earned}`} />
-        <Stat label="Multiplier after reset" value={`×${prestigeMultiplier(prestige + earned).toFixed(1)}`} />
+        <Stat label="Multiplier after reset" value={`×${prestigeMultiplier(prestige + earned, tuning.prestigeMultiplierPerPoint).toFixed(1)}`} />
         <Stat label="Total prestiges" value={String(count)} />
       </div>
       <PrestigeBar />

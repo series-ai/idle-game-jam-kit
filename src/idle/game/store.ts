@@ -26,7 +26,11 @@ import {
   canPrestige,
   prestigeCurrencyEarned,
   prestigeMultiplier,
+  DEFAULT_PRESTIGE_DIVISOR,
+  DEFAULT_MULTIPLIER_PER_POINT,
 } from '../prestige/formulas';
+import { DEFAULT_OFFLINE_CAP_SECONDS } from '../offline-progress/accrual';
+import { DEFAULT_PIGGY_CAPACITY } from '../piggy-bank/piggy';
 import {
   canClaimDailyGift,
   dayIndexUtc,
@@ -51,16 +55,43 @@ export interface GameActions {
   applyOfflineGain(amount: number): void;
   grantCurrency(id: 'soft' | 'premium' | 'prestige', amount: number): void;
   setLastSessionEnd(ms: number): void;
+  /** Live-tune a generator's definition (debug console / creator tooling). */
+  updateGeneratorDef(id: string, patch: Partial<GeneratorDef>): void;
+  /** Live-tune global balance knobs. */
+  updateTuning(patch: Partial<GameTuning>): void;
 }
 
-/** Static, non-persisted data exposed on the store for components to read. */
+/** Global balance knobs, creator-tunable at runtime. Config, not saved. */
+export interface GameTuning {
+  /** Offline accumulation cap, seconds. */
+  offlineCapSeconds: number;
+  /** Divisor inside the prestige sqrt formula (lower → faster prestige). */
+  prestigeDivisor: number;
+  /** Production multiplier added per point of prestige currency. */
+  prestigeMultiplierPerPoint: number;
+  /** Piggy Bank premium-currency capacity. */
+  piggyCapacity: number;
+}
+
+/** Config exposed on the store for components/tooling to read. Not persisted. */
 export interface GameStatics {
-  /** The generator definitions this store was built with (config, not saved). */
+  /** Generator definitions — live-editable via updateGeneratorDef. */
   readonly defs: readonly GeneratorDef[];
+  /** Global balance knobs — live-editable via updateTuning. */
+  readonly tuning: GameTuning;
 }
 
 export type GameStore = GameState & GameActions & GameStatics;
 export type GameStoreApi = StoreApi<GameStore>;
+
+export function defaultTuning(): GameTuning {
+  return {
+    offlineCapSeconds: DEFAULT_OFFLINE_CAP_SECONDS,
+    prestigeDivisor: DEFAULT_PRESTIGE_DIVISOR,
+    prestigeMultiplierPerPoint: DEFAULT_MULTIPLIER_PER_POINT,
+    piggyCapacity: DEFAULT_PIGGY_CAPACITY,
+  };
+}
 
 function initialGenerators(defs: GeneratorDef[]): Record<string, GeneratorState> {
   const out: Record<string, GeneratorState> = {};
@@ -87,8 +118,6 @@ export function createGameStore(
   defs: GeneratorDef[],
   initial: Partial<GameState> = {},
 ): GameStoreApi {
-  const defsById = new Map(defs.map((d) => [d.id, d]));
-
   return createStore<GameStore>()((set, get) => {
     /** Credit soft currency (capped) and track lifetime earnings by the real delta. */
     function creditSoft(ledger: CurrencyLedger, amount: number): { ledger: CurrencyLedger; credited: number } {
@@ -98,13 +127,19 @@ export function createGameStore(
       return { ledger: next, credited: next.soft - before };
     }
 
+    /** Current def for an id, read from live state (so tuning takes effect). */
+    function findDef(id: string): GeneratorDef | undefined {
+      return get().defs.find((d) => d.id === id);
+    }
+
     return {
       ...defaultState(defs),
       ...initial,
       defs,
+      tuning: defaultTuning(),
 
       buyGenerator(id, quantity) {
-        const def = defsById.get(id);
+        const def = findDef(id);
         const state = get();
         const gen = state.generators[id];
         if (!def || !gen || quantity <= 0) return { success: false, levelsBought: 0 };
@@ -125,7 +160,7 @@ export function createGameStore(
       },
 
       hireManager(id) {
-        const def = defsById.get(id);
+        const def = findDef(id);
         const state = get();
         const gen = state.generators[id];
         if (!def || !gen || gen.automated) return false;
@@ -157,13 +192,13 @@ export function createGameStore(
       tick(deltaSeconds) {
         if (deltaSeconds <= 0) return;
         const state = get();
-        const multiplier = prestigeMultiplier(state.ledger.prestige);
+        const multiplier = prestigeMultiplier(state.ledger.prestige, state.tuning.prestigeMultiplierPerPoint);
 
         let ledger = state.ledger;
         let lifetime = state.lifetimeSoftEarned;
         const generators = { ...state.generators };
 
-        for (const def of defs) {
+        for (const def of state.defs) {
           const gen = generators[def.id];
           if (!gen || gen.level <= 0) continue;
           const rate = productionPerSecond(def.baseRate, gen.level) * multiplier;
@@ -186,16 +221,17 @@ export function createGameStore(
 
       prestige() {
         const state = get();
-        if (!canPrestige(state.lifetimeSoftEarned)) return null;
+        const divisor = state.tuning.prestigeDivisor;
+        if (!canPrestige(state.lifetimeSoftEarned, 1, divisor)) return null;
 
-        const earned = prestigeCurrencyEarned(state.lifetimeSoftEarned);
+        const earned = prestigeCurrencyEarned(state.lifetimeSoftEarned, divisor);
         set({
           ledger: {
             soft: STARTING_SOFT,
             premium: state.ledger.premium, // preserved
             prestige: state.ledger.prestige + earned,
           },
-          generators: initialGenerators(defs),
+          generators: initialGenerators([...state.defs]),
           lifetimeSoftEarned: 0,
           prestigeCount: state.prestigeCount + 1,
           // piggyBank, lastDailyGiftDay, lastSessionEnd preserved
@@ -256,6 +292,16 @@ export function createGameStore(
 
       setLastSessionEnd(ms) {
         set({ lastSessionEnd: ms });
+      },
+
+      updateGeneratorDef(id, patch) {
+        const defs = get().defs;
+        if (!defs.some((d) => d.id === id)) return;
+        set({ defs: defs.map((d) => (d.id === id ? { ...d, ...patch } : d)) });
+      },
+
+      updateTuning(patch) {
+        set({ tuning: { ...get().tuning, ...patch } });
       },
     };
   });

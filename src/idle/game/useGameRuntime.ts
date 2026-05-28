@@ -22,7 +22,6 @@ import { registerKitLifecycles } from '../../services/lifecycles';
 import { track } from '../../services/analytics';
 import {
   calculateOfflineProgress,
-  DEFAULT_OFFLINE_CAP_SECONDS,
   type OfflineProgressResult,
 } from '../offline-progress/accrual';
 import { productionPerSecond } from '../economy/curves';
@@ -53,7 +52,7 @@ export function useGameRuntime(store: GameStoreApi): GameRuntime {
         store.setState(restored);
 
         const state = store.getState();
-        const multiplier = prestigeMultiplier(state.ledger.prestige);
+        const multiplier = prestigeMultiplier(state.ledger.prestige, state.tuning.prestigeMultiplierPerPoint);
         const rates = state.defs
           .map((d) => {
             const g = state.generators[d.id];
@@ -65,7 +64,7 @@ export function useGameRuntime(store: GameStoreApi): GameRuntime {
         const result = calculateOfflineProgress({
           lastSessionEnd: restored.lastSessionEnd ?? null,
           now,
-          capSeconds: DEFAULT_OFFLINE_CAP_SECONDS,
+          capSeconds: state.tuning.offlineCapSeconds,
           ratesPerSecond: rates,
         });
 

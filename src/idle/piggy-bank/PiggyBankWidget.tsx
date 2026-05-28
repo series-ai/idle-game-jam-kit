@@ -12,13 +12,13 @@ import {
   canBreak,
   fillFraction,
   isOverflowing,
-  DEFAULT_PIGGY_CAPACITY,
   BREAK_COST_RUNBUCKS,
 } from './piggy';
 import { tokens } from '../ui/tokens';
 
-export function PiggyBankWidget({ capacity = DEFAULT_PIGGY_CAPACITY }: { capacity?: number }) {
+export function PiggyBankWidget() {
   const amount = useGame((s) => s.piggyBank);
+  const capacity = useGame((s) => s.tuning.piggyCapacity);
   const actions = useGameActions();
 
   const fillPct = Math.min(fillFraction(amount, capacity), 1) * 100;

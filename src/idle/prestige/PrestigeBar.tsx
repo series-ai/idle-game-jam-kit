@@ -15,12 +15,13 @@ export function PrestigeBar({ storyCard = DEFAULT_STORY_CARD }: { storyCard?: St
   const prestigeCurrency = useGame((s) => s.ledger.prestige);
   const lifetime = useGame((s) => s.lifetimeSoftEarned);
   const prestigeCount = useGame((s) => s.prestigeCount);
+  const tuning = useGame((s) => s.tuning);
   const actions = useGameActions();
   const [showOverlay, setShowOverlay] = useState(false);
 
-  const multiplier = prestigeMultiplier(prestigeCurrency);
-  const earned = prestigeCurrencyEarned(lifetime);
-  const eligible = canPrestige(lifetime);
+  const multiplier = prestigeMultiplier(prestigeCurrency, tuning.prestigeMultiplierPerPoint);
+  const earned = prestigeCurrencyEarned(lifetime, tuning.prestigeDivisor);
+  const eligible = canPrestige(lifetime, 1, tuning.prestigeDivisor);
 
   return (
     <div

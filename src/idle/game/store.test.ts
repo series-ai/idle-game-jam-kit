@@ -217,6 +217,59 @@ describe('claimDailyGift', () => {
   });
 });
 
+describe('updateGeneratorDef (live tuning)', () => {
+  it('changes a def so subsequent buys use the new cost', () => {
+    const store = freshStore(100);
+    store.getState().updateGeneratorDef('g0', { baseCost: 100 });
+    expect(store.getState().defs.find((d) => d.id === 'g0')!.baseCost).toBe(100);
+    // level 0 cost is now 100, affordable with 100 soft
+    expect(store.getState().buyGenerator('g0', 1).success).toBe(true);
+    expect(store.getState().ledger.soft).toBe(0);
+  });
+
+  it('changes the production rate felt by tick', () => {
+    const store = freshStore(0);
+    store.getState().updateGeneratorDef('g0', { baseRate: 10 });
+    store.setState({ generators: { ...store.getState().generators, g0: { level: 1, automated: true, pending: 0 } } });
+    store.getState().tick(1); // rate now 10/s
+    expect(store.getState().ledger.soft).toBe(10);
+  });
+
+  it('ignores unknown generator ids', () => {
+    const store = freshStore(0);
+    expect(() => store.getState().updateGeneratorDef('nope', { baseCost: 5 })).not.toThrow();
+  });
+});
+
+describe('tuning slice', () => {
+  it('ships sensible defaults', () => {
+    const t = freshStore().getState().tuning;
+    expect(t.offlineCapSeconds).toBe(4 * 3600);
+    expect(t.prestigeDivisor).toBe(1000);
+    expect(t.prestigeMultiplierPerPoint).toBeCloseTo(0.1);
+    expect(t.piggyCapacity).toBe(500);
+  });
+
+  it('updateTuning changes the prestige currency formula', () => {
+    const store = freshStore(0);
+    store.setState({ lifetimeSoftEarned: 10_000 });
+    store.getState().updateTuning({ prestigeDivisor: 100 }); // sqrt(10000/100)=10
+    const result = store.getState().prestige();
+    expect(result!.earned).toBe(10);
+  });
+
+  it('updateTuning changes the multiplier-per-point felt by production', () => {
+    const store = freshStore(0);
+    store.setState({
+      ledger: { soft: 0, premium: 0, prestige: 10 },
+      generators: { ...store.getState().generators, g0: { level: 1, automated: true, pending: 0 } },
+    });
+    store.getState().updateTuning({ prestigeMultiplierPerPoint: 0.5 }); // mult = 1 + 10*0.5 = 6
+    store.getState().tick(1); // base 1/s * 6 = 6
+    expect(store.getState().ledger.soft).toBe(6);
+  });
+});
+
 describe('grantCurrency', () => {
   it('credits premium directly (e.g. an IAP grant)', () => {
     const store = freshStore(0);

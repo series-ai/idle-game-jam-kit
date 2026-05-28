@@ -20,9 +20,25 @@ function renderConsole() {
 }
 
 describe('IdleDebugConsole', () => {
-  it('shows the cost-curve tab by default', () => {
+  it('opens on the Tune tab with editable generator params', () => {
     renderConsole();
-    expect(screen.getByText(/×0\.15 growth|growth/i)).toBeInTheDocument();
+    expect(screen.getByText(/Base cost/i)).toBeInTheDocument();
+    expect(screen.getByText(/Cost multiplier/i)).toBeInTheDocument();
+  });
+
+  it('live-tunes a generator param into the store', () => {
+    const store = renderConsole();
+    const before = store.getState().defs.find((d) => d.id === 'a')!.baseRate;
+    const rateInput = screen.getByLabelText(/Base rate/i);
+    fireEvent.change(rateInput, { target: { value: '99' } });
+    expect(store.getState().defs.find((d) => d.id === 'a')!.baseRate).toBe(99);
+    expect(store.getState().defs.find((d) => d.id === 'a')!.baseRate).not.toBe(before);
+  });
+
+  it('live-tunes a global knob (prestige divisor) into the store', () => {
+    const store = renderConsole();
+    fireEvent.change(screen.getByLabelText(/Prestige divisor/i), { target: { value: '500' } });
+    expect(store.getState().tuning.prestigeDivisor).toBe(500);
   });
 
   it('switches to the prestige tab and previews the earnable currency', () => {

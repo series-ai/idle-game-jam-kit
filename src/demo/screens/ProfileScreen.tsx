@@ -21,12 +21,20 @@ export function ProfileScreen() {
     getServerNow()
       .then(setNow)
       .catch(() => setNow(Date.now()));
-    // import.meta.env.DEV guarantees the console is reachable under `npm run dev`
-    // even if the SDK doesn't report dev-mode; canSeeDebugConsole adds the
-    // owner/editor path for inspecting a live production build.
+    // The console is reachable when: running under `npm run dev`
+    // (import.meta.env.DEV), the player is an owner/editor (canSeeDebugConsole),
+    // or a `?debug` URL param is present — a deliberate escape hatch for tuning
+    // a deployed build. The tools only touch local session state.
+    // Apply the synchronous baseline immediately so it works even if the SDK
+    // role check hangs outside the host; let canSeeDebugConsole only upgrade it.
+    const urlDebug =
+      typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('debug');
+    setDebugAllowed(import.meta.env.DEV || urlDebug);
     canSeeDebugConsole()
-      .then((allowed) => setDebugAllowed(allowed || import.meta.env.DEV))
-      .catch(() => setDebugAllowed(import.meta.env.DEV));
+      .then((allowed) => {
+        if (allowed) setDebugAllowed(true);
+      })
+      .catch(() => {});
   }, []);
 
   return (
