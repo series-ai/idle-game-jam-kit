@@ -5,7 +5,7 @@ A working onramp into the Idle Game Jam Kit. This doc has two modes:
 - **If you're a creator** (a human about to build an idle game with this kit) — start at [Creator quickstart](#creator-quickstart).
 - **If you're an agent harness** (Claude / Codex / Gemini / Copilot helping a creator build) — start at [Agent quickstart](#agent-quickstart).
 
-> **Phase 2 status.** This doc is functional today but not polished. The 60-minute clone-to-playable walkthrough lands in Phase 7 once the Slow Pour demo ships. Today, `npm run dev` boots the template scaffold; the idle modules are not built yet. See [`docs/PLAN.md`](PLAN.md) for current phase.
+> **Status.** The kit is built and playable. `npm run dev` boots the Slow Pour demo — a full coffee-roastery idle with generators, managers, prestige, offline accrual, piggy bank, flyby microevents, daily gift, and a 4-tab shell. Reskin and primitives walkthroughs are in [`reskin-guide.md`](reskin-guide.md) and [`primitives-guide.md`](primitives-guide.md). See [`docs/PLAN.md`](PLAN.md) for phase status.
 
 ---
 
@@ -35,25 +35,20 @@ rundot init
 npm run dev
 ```
 
-Step 4 opens a URL the CLI prints. You'll see the Run.Game playground sandbox hosting the kit. At Phase 1 (today), this shows the template scaffold. At Phase 6+ (after the demo lands), it shows the Slow Pour coffee-roastery idle game.
+Step 4 opens a URL the CLI prints. You'll see the Run.Game playground sandbox hosting the kit — a playable Slow Pour coffee-roastery idle: buy generators, hire managers, prestige, claim offline gains, break the piggy bank.
 
-### What you do next depends on what phase the kit is in
+### Make it yours — two paths
 
-**Today (Phase 2):** the kit is the scaffold + the architecture docs. To start building, read:
+- **Reskin (fast path)** — edit `src/demo/content/*` and `src/demo/theme/*` to turn Slow Pour into *your* game without touching mechanics. Step-by-step in [`reskin-guide.md`](reskin-guide.md).
+- **Primitives (clean slate)** — delete `src/demo/`, repoint `src/App.tsx`, and compose your own game from `src/idle/*`. Step-by-step in [`primitives-guide.md`](primitives-guide.md).
+
+To understand the kit before changing it:
 
 1. [`AGENTS.md`](../AGENTS.md) — project intro + doc index.
 2. [`docs/idle-design.md`](idle-design.md) — the genre canon. Twelve rules and twelve antipatterns. Read this before deviating from the kit's defaults.
 3. [`docs/sdk-wiring.md`](sdk-wiring.md) — what's pre-wired and where to extend.
 4. [`docs/toggling-modules.md`](toggling-modules.md) — how to enable, disable, or replace any kit module.
-5. [`docs/prd.md`](prd.md) — the source-of-truth product spec. Dense; use as a reference, not cover-to-cover reading.
-
-**After Phase 6 (when Slow Pour ships):**
-
-- The dev sandbox will show a playable coffee-roastery idle game out of the box.
-- You'll have two reskin paths documented:
-  - **Fast path** — edit `src/demo/content/*` and `src/demo/theme/*` to make Slow Pour into *your* game. Cheapest delta to playable.
-  - **Clean-slate path** — delete `src/demo/`, replace `src/App.tsx`, build directly on `src/idle/*` primitives. More work, more control.
-- A reskin guide and a primitives guide will live at [`docs/reskin-guide.md`](reskin-guide.md) and [`docs/primitives-guide.md`](primitives-guide.md) (Phase 7).
+5. [`src/idle/README.md`](../src/idle/README.md) — the module implementation index.
 
 ### Deploying
 
@@ -99,7 +94,7 @@ The kit's reference docs for the SDK itself live at [`.rundot-docs/rundot-develo
 
 ## Troubleshooting
 
-The full troubleshooting guide lands in Phase 7. Common failure modes seen so far:
+Common failure modes:
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
@@ -113,14 +108,10 @@ SDK-side troubleshooting lives in [`.rundot-docs/rundot-developer-platform/troub
 
 ---
 
-## What lands in Phase 7
-
-The polished version of this doc, with:
+## Still to add (nice-to-have, not blocking)
 
 - Real screenshots at each step.
-- A Slow Pour walkthrough from `git clone` to first prestige with timing benchmarks ("you should hit the first manager around minute 3; if you don't, the cost curve is mistuned — check the debug console").
-- The reskin guide (`docs/reskin-guide.md`) with "edit X, see Y change" examples for the three most common reskin moves.
-- The primitives guide (`docs/primitives-guide.md`) with a clean-slate build from `src/idle/*` end-to-end.
-- A real troubleshooting section based on jam-participant friction reports.
+- Timing benchmarks for the Slow Pour walkthrough ("first manager around minute 3; if not, the cost curve is mistuned — check the debug console's Cost Curve tab").
+- A troubleshooting section expanded from real jam-participant friction reports.
 
-For now, this doc is enough to clone the kit, boot the sandbox, and start reading the architecture docs.
+The reskin and primitives walkthroughs are done: [`reskin-guide.md`](reskin-guide.md), [`primitives-guide.md`](primitives-guide.md).

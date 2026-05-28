@@ -149,7 +149,7 @@ Hire the first manager too early (minute 0) and the player never learns what's b
 4 hours unboosted is the lower bracket of the industry-typical 4–8h range. We picked the lower bracket because the kit's audience is short-session jam players — a 4h cap means a player who checks in 2–3 times per day always hits the cap, which is the desired pattern. The rewarded-ad boost to 24h extends the window for overnight returns without breaking the "check in often" pattern for daytime sessions.
 
 **Kit enforcement.**
-- `src/idle/offline-progress/` — implements the accrual computation against server time (`src/services/time.ts`, which wraps `RundotGameAPI.time.requestTimeAsync()`), not `Date.now`, to prevent client-clock cheating.
+- `src/idle/offline-progress/` — implements the accrual computation against server time (`src/services/time.ts`, which wraps `RundotGameAPI.requestTimeAsync()`), not `Date.now`, to prevent client-clock cheating.
 - `src/services/storage.ts` — `last_session_end` is persisted to `appStorage` on `onPause`/`onSleep` lifecycle hooks.
 - `src/services/notifications.ts` — schedules `offline_cap_full` notification at offline cap delay. Copy: `"Your factories are full!"` — **positive framing only**, never `"Your factories will overflow"` or `"You're losing earnings"`. Loss framing reads as nagging and damages trust.
 
@@ -205,14 +205,14 @@ The 7-day calendar rotation still gives variety. Players see different rewards o
 
 ## 9. Big numbers are read as velocity, not value
 
-**Rule.** Format all numbers ≥ 1000 with **K / M / B / T / Aa / Ab / Ac ...** notation. Stop at scientific notation **only above ~quadrillion**, never in normal play. The kit's `src/idle/big-number/` wraps `RundotGameAPI.numbers` for arithmetic and provides the presentation formatter.
+**Rule.** Format all numbers ≥ 1000 with **K / M / B / T / Aa / Ab / Ac ...** notation. The double-letter tiers run all the way to `Zz`, so a player never sees scientific notation in normal play. The kit's `src/idle/big-number/` provides the presentation formatter; extreme-scale arithmetic can delegate to `RundotGameAPI.numbers` via the service wrapper.
 
 **Why.** By session 5–10, players are looking at numbers in the trillions. They no longer read the digits — they read the *velocity*: is the rate of change accelerating? The letter notation (`14.2K → 14.8K → 15.4K`) makes velocity readable at a glance. Scientific notation (`1.42e4`) does not — the eye has to parse the exponent, which is cognitively expensive at the rate idle games update.
 
 Letter notation also creates the genre's signature *progression spectacle* — watching your currency cross from `M` to `B` is a milestone moment. Scientific notation flattens that.
 
 **Kit defaults.**
-- Tiers: `K` (10³), `M` (10⁶), `B` (10⁹), `T` (10¹²), then double-letter `Aa` (10¹⁵), `Ab` (10¹⁸), `Ac` (10²¹), ... `Zz` (10⁷⁸).
+- Tiers: `K` (10³), `M` (10⁶), `B` (10⁹), `T` (10¹²), then double-letter `Aa` (10¹⁵), `Ab` (10¹⁸), `Ac` (10²¹), ... running through `Zz` — far beyond float64's ~10³⁰⁸ ceiling, so the letter scheme never runs out in practice.
 - Two-decimal precision below 10x of a tier (`14.23M`), one-decimal between 10x–100x (`142.3M`), no-decimal above (`14,200M` flips to `14.2B`).
 - The `juice/count-to` module animates currency credits over 1500ms — players *see* the velocity.
 - Optional ribbon visualizer (log-scale spiral or velocity ribbon) available in the debug console for tuning visual feedback at extreme magnitudes.

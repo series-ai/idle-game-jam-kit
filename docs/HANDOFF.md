@@ -8,7 +8,7 @@ Self-contained brief for picking the kit build up in a fresh session. Read this 
 
 1. You're in `~/idle-game-jam-kit/` (clone of `series-ai/idle-game-jam-kit`).
 2. Read [`AGENTS.md`](../AGENTS.md), then [`docs/PLAN.md`](PLAN.md), then [`docs/prd.md`](prd.md).
-3. **Current phase: Phase 2** (flesh out the portable harness surface — `docs/idle-design.md`, `docs/sdk-wiring.md`, `docs/getting-started.md`).
+3. **Status: v1 complete (all phases 1–8).** The kit builds, 258 tests pass, and the demo was verified live in a browser. Read [`docs/PLAN.md`](PLAN.md) — especially its **"Deviations & known gaps"** section — for exactly what's built vs. deferred.
 4. Working mode is **collaborative by default** unless Matt invokes autonomous.
 
 ---
@@ -77,7 +77,15 @@ idle-game-jam-kit/
 
 ## What's done
 
-Phase 1 (✅): template scaffold + identity rewrite + harness surface + architecture docs. First commit on `main`.
+**All phases (1–8).** Full breakdown in [`docs/PLAN.md`](PLAN.md). In short:
+- Phase 2/2.5: design canon + SDK-wiring + getting-started/reskin/primitives docs; `kit.config.ts` + boot validator (`src/lib/kit-runtime.ts`).
+- Phase 3: all idle modules under `src/idle/*` (big-number, currency, economy, offline, action-ribbon, prestige, piggy-bank, flyby, daily-gift, manager-cards, decision-window) + the Zustand game store + React layer.
+- Phase 4: SDK service wrappers under `src/services/*` (storage, time, bignumbers, notifications, ads, iap, leaderboard, analytics, sharing, lifecycles, environment) + runtime integration.
+- Phase 5: `src/dev/IdleDebugConsole.tsx` (5 creator tools).
+- Phase 6: Slow Pour demo (`src/demo/*`) — 4-tab shell, generators, IAP, theme, prestige.
+- Phase 7: docs polish. Phase 8: smoke tests + browser e2e.
+
+258 tests pass, `npm run build` is green, the demo was verified live in a browser. **Read PLAN.md's "Deviations & known gaps" for what's deferred (notably: server-authoritative prestige is not wired in v1 — production is client-side).**
 
 ## First-run setup (already done in Phase 1.5)
 
@@ -94,19 +102,16 @@ npm run dev    # boots the Rundot sandbox
 
 No additional Rundot CLI setup is needed unless you're deploying.
 
-## What's next
+## What's next (hardening, not v1 blockers)
 
-Phase 2 (⏳): flesh out the docs that any harness needs before designing or building:
+v1 is functionally complete. The highest-value follow-ups, roughly in order:
 
-- [`docs/idle-design.md`](idle-design.md) — full idle-genre playbook (research-backed best practices + antipatterns). Source material is [`docs/prd.md`](prd.md)'s Research Insights section and the cross-comp findings inline.
-- [`docs/sdk-wiring.md`](sdk-wiring.md) — opinionated per-SDK-surface default contract.
-- [`docs/getting-started.md`](getting-started.md) — < 60min clone-to-playable walkthrough (placeholder for now; real polish lands in Phase 7).
+1. **Host-mode verification.** Run `npm run dev` in the live Rundot sandbox (signed-in Chrome) and walk the loop with real SDK storage/ads/iap/notifications. The automated tests + a `preview` browser pass cover the assembled UI; the host-mode pass is the one thing only Matt's environment can do.
+2. **Server-authoritative prestige.** Move prestige currency from the local store into `RundotGameAPI.simulation` so it can't be tampered with — required before any competition with stakes. See PLAN "Deviations & known gaps".
+3. **Pacing tune.** Verify first-manager ≈ min 3 and first-prestige timing with the debug console; adjust `src/demo/content/generators.ts`.
+4. **Polish:** real SVG/art assets, screenshots in `getting-started.md`, a `.gitattributes` to normalize line endings (commits currently warn LF→CRLF).
 
-Then Phase 2.5: `src/kit.config.ts` + boot-time conflict validator.
-
-Then Phase 3+: actually build the modules.
-
-Full phase list in [`docs/PLAN.md`](PLAN.md).
+Full phase list + deviations in [`docs/PLAN.md`](PLAN.md).
 
 ## How to pick up
 

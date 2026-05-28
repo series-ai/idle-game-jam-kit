@@ -132,7 +132,7 @@ Every per-surface wrapper exports the SDK API surface as **typed functions on th
 **Wraps:** [`RundotGameAPI.time`](../.rundot-docs/rundot-developer-platform/api/TIME.md).
 
 **What's wired.**
-- Single canonical "now" source: `getServerNow(): Promise<number>` — calls `time.requestTimeAsync()` and returns `serverTime` as a Unix-ms timestamp.
+- Single canonical "now" source: `getServerNow(): Promise<number>` — calls `RundotGameAPI.requestTimeAsync()` and returns `serverTime` as a Unix-ms timestamp. (The installed SDK `.d.ts` surfaces the time method **flat on the root object**, not under a `.time` namespace as the platform docs show — verified against the real types.)
 - 5-minute in-memory cache. First call hits the network; subsequent calls within 5min return cached value plus client-clock-delta. Refreshes on `lifecycles.onAwake`.
 - Used by `src/idle/offline-progress/`, `src/idle/daily-gift/`, `src/services/simulation.ts` (for `last_session_end` writes).
 
@@ -270,13 +270,13 @@ Calibrated against the *AdCap* canonical 99/499/999 tier structure, pared to 3 f
 
 **What's wired.**
 - `getRunbucksBalance()` wraps `iap.getHardCurrencyBalance()`.
-- `purchaseProduct(productId, amount)` wraps `iap.spendCurrency(productId, amount)`. Returns typed result with `success: boolean` and `newBalance: number`.
-- `getRunbucksIcon()` wraps `iap.getCurrencyIcon()` for the UI icon. Cached on app launch.
+- `purchaseProduct(productId, amount)` wraps `iap.spendCurrency(productId, amount)`. The SDK resolves `{ success, error? }` with **no `newBalance`**, so the wrapper refetches the balance after a successful spend and returns a typed `KitPurchaseResult` (`outcome: 'success' | 'user_cancelled' | 'insufficient_funds' | 'network_error' | 'failed'`).
+- `getRunbucksIcon()` wraps `iap.getCurrencyIcon()`, which returns `{ base64Data }` (not a URL string); the wrapper returns the base64. Cached on app launch.
 - `openPlatformStore()` wraps `iap.openStore()` for the "Get more Runbucks" CTA.
 - `hasMadePurchase()` wraps `iap.hasUserMadePurchase()` — used by analytics + first-purchase conversion analysis. **Not** used to gate features or change pricing (the kit ships fixed pricing).
 - Subscription tier check: `isSubscribed(tier)` wraps `iap.isUserSubscribed(tier)`. Respects the platform's tier hierarchy (CORE < PLUS < PRIME < ULTIMATE).
 - Subscription paywall: `getSubscriptionPackages(tier?)` wraps `iap.getSubscriptions()`. Returns localized prices fetched at runtime — **never hardcoded**.
-- Subscription purchase: `purchaseSubscription(tier, interval)` wraps `iap.purchaseSubscription(tier, interval)`. Intervals: `'WEEKLY' | 'MONTHLY' | 'ANNUAL'`.
+- Subscription purchase: `purchaseSubscription(tier, interval)` wraps `iap.purchaseSubscription(tier, interval)`. Intervals are **lowercase** per the SDK types: `'weekly' | 'monthly' | 'annual'`.
 
 **What's configurable.**
 - The 3 IAP product IDs and contents (creator can rename, retune contents, change Runbucks pricing — the platform's product definitions are authored separately and the kit's config maps them).
@@ -485,7 +485,10 @@ The PRD ([`docs/prd.md`](prd.md)) was authored upstream and uses slightly differ
 | `RundotAPI.ads.*` | `RundotGameAPI.ads.*` | `src/services/ads.ts` |
 | `RundotAPI.iap.*` | `RundotGameAPI.iap.*` | `src/services/iap.ts` |
 | `RundotAPI.simulation.*` | `RundotGameAPI.simulation.*` | `src/services/simulation.ts` |
-| `RundotAPI.time.getServerTime()` | `RundotGameAPI.time.requestTimeAsync()` | `src/services/time.ts` → `getServerNow()` |
+| `RundotAPI.time.getServerTime()` | `RundotGameAPI.requestTimeAsync()` (flat on root — not under `.time`) | `src/services/time.ts` → `getServerNow()` |
+| `iap.spendCurrency` → `{success, newBalance}` | `{ success, error? }` — no `newBalance` | `src/services/iap.ts` refetches balance |
+| `purchaseSubscription(tier, 'MONTHLY')` | lowercase `'weekly' \| 'monthly' \| 'annual'` | `src/services/iap.ts` |
+| `iap.getCurrencyIcon()` → URL string | `{ base64Data }` | `src/services/iap.ts` → returns base64 |
 | `RundotAPI.numbers.*` | `RundotGameAPI.numbers.*` | `src/services/bignumbers.ts` |
 | `RundotAPI.social.shareLinkAsync` | `RundotGameAPI.social.shareLinkAsync` | `src/services/sharing.ts` |
 | `RundotAPI.lifecycle.onResume` | `RundotGameAPI.lifecycles.onResume` (plural) | `src/services/lifecycles.ts` |
