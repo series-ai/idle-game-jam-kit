@@ -71,20 +71,33 @@ Each module declares its dependencies. The boot-time validator throws if a flag 
 
 ## Conflict resolution
 
-The validator runs at boot in dev and production. It **throws** on conflict — it does **not** silently auto-disable dependents.
+The validator (`validateKitConfig` in `src/lib/kit-runtime.ts`) runs at boot in dev and production — it's called at the bottom of `src/kit.config.ts`, so any import of the config triggers it. It **throws** on conflict — it does **not** silently auto-disable dependents. It collects *every* violation in one pass, so you fix them all at once instead of one-per-boot:
 
 ```
-KitConfigError: Module 'piggyBank' is enabled but its required module 'currency' is disabled.
-
-Fix one of:
-  - set modules.currency = true
-  - set modules.piggyBank = false
-  - delete src/idle/piggy-bank/ and remove its flag from src/kit.config.ts
+KitConfigError: Invalid kit.config.ts module flags — 1 dependency conflict(s):
+  - Module 'piggyBank' is enabled but its required module 'currency' is disabled.
+    Fix one of: set modules.currency = true, or set modules.piggyBank = false.
 ```
 
 Why fail loud instead of cascade-disable: cascade-disable hides what the creator actually got. Failing loud makes the intent vs configuration mismatch visible immediately.
 
 ---
+
+## Where the dependency graph lives
+
+The graph is **centralized** in `src/lib/kit-runtime.ts` as `MODULE_DEPENDENCIES`, not declared per-module. This is deliberate: the validator must run *before* any module is imported (importing a module can have side effects — state registration, analytics wiring), so it can't rely on reading a `requires` export off each module. One central, side-effect-free map is the single source of truth.
+
+```typescript
+// src/lib/kit-runtime.ts
+export const MODULE_DEPENDENCIES: Record<ModuleId, readonly ModuleId[]> = {
+  bigNumber: [],
+  currency: ['bigNumber'],
+  piggyBank: ['currency', 'bigNumber'],
+  // ...
+};
+```
+
+When you add a new module, add its row here and the validator covers it automatically.
 
 ## Module API contract
 
@@ -94,8 +107,6 @@ Every idle module exports the same shape so the kit can treat them uniformly:
 // src/idle/<name>/index.ts (target shape)
 
 export const moduleId = '<name>' as const
-
-export const requires: readonly ModuleId[] = [/* deps */]
 
 /**
  * Mount UI. Returns null if the module's flag is false.
@@ -114,7 +125,7 @@ export function registerState(): void { ... }
 export const analyticsEvents: readonly string[] = [...]
 ```
 
-This contract is documented per-module in each module's local `README.md`.
+The module's dependencies are declared centrally in `MODULE_DEPENDENCIES` (above), not on the module itself. This contract is documented per-module in each module's local `README.md`.
 
 ---
 
