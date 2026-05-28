@@ -29,7 +29,13 @@ This is the spine of your game. Each entry is a `GeneratorDef`:
 Rename them to your theme (e.g. a bakery: `mixing_bowl → hand_mixer → stand_mixer
 → proofing_oven → deck_oven → automated_line`). Keep ~6 tiers. Retune `baseCost`,
 `baseRate`, and `managerHireCost` so the **first manager lands around minute 3**
-(rule 4) — use the debug console's Cost Curve tab to check pacing.
+(rule 4).
+
+**Don't guess the numbers — tune them live.** In dev (or any build opened with
+`?debug` in the URL), go to Profile → "Open Debug Console" → the **Tune** tab.
+Edit each generator's cost/rate/multiplier and the global balance knobs and the
+running game reflects it instantly. When it feels right, hit **Export tuned
+config** and paste the result back into the content files.
 
 ## 2. Repaint the theme (`src/demo/theme/slowPour.css`)
 
@@ -87,5 +93,6 @@ or set your default in one wrapper.)
 ## Verify
 
 `npm run dev`, walk to your first manager (~min 3) and your first prestige. If the
-pacing feels off, open the debug console (Profile tab in dev) and use the Cost
-Curve + Offline Sim tabs to retune before shipping. Then `rundot deploy`.
+pacing feels off, open the debug console (Profile → "Open Debug Console") and use
+the **Tune** + Offline Sim tabs to retune live, then Export and paste the values
+back. Then `rundot deploy`.

@@ -111,7 +111,7 @@ SDK-side troubleshooting lives in [`.rundot-docs/rundot-developer-platform/troub
 ## Still to add (nice-to-have, not blocking)
 
 - Real screenshots at each step.
-- Timing benchmarks for the Slow Pour walkthrough ("first manager around minute 3; if not, the cost curve is mistuned — check the debug console's Cost Curve tab").
+- Timing benchmarks for the Slow Pour walkthrough ("first manager around minute 3; if not, retune live in the debug console's Tune tab — Profile → Open Debug Console").
 - A troubleshooting section expanded from real jam-participant friction reports.
 
 The reskin and primitives walkthroughs are done: [`reskin-guide.md`](reskin-guide.md), [`primitives-guide.md`](primitives-guide.md).

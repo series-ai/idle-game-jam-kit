@@ -21,7 +21,7 @@ Three layers compose the kit (full detail in `docs/prd.md`):
 
 1. **Idle runtime systems** (`src/idle/*`) — prestige loop, action ribbon, currency, offline progress, piggy bank, flyby microevent, daily gift, manager cards, decision window, big-number formatter.
 2. **Rundot SDK pre-wiring** (`src/services/*`) — opinionated defaults for STORAGE, NOTIFICATIONS, LEADERBOARD, ADS (rewarded-only), SHOP/PURCHASES, SHARING, ANALYTICS, BIGNUMBERS, BUILDING_TIMERS.
-3. **Creator tools** (`src/dev/*`) — `idle-debug-console` with cost-curve sim, offline fast-forward, prestige preview, save inspector, big-number plot.
+3. **Creator tools** (`src/dev/*`) — `IdleDebugConsole`, a live **tuning** console: edit generator costs/rates/multipliers and global balance knobs and feel the change in the running game, plus offline fast-forward, prestige preview, save inspector, big-number plot, and Export-tuned-config. Reachable in dev or via `?debug` URL param.
 
 Plus a **demo idle game**, codename "Slow Pour" (coffee-roastery theme), living in `src/demo/*`. Demonstrates all primitives composing. Easy to reskin, easy to strip.
 
