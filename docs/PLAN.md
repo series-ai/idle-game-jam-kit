@@ -19,18 +19,11 @@ The repo at this point: clean React + Vite + Rundot SDK template, identity rewri
 
 ---
 
-## Phase 1.5 — Matt's one-time `rundot init` (manual)
+## Phase 1.5 — `rundot init` ✅ DONE
 
-The template doesn't ship `.rundot-docs/`. It gets populated by `rundot init`.
-
-```bash
-cd ~/idle-game-jam-kit
-rundot init
-git add .rundot-docs/ game.config.prod.json
-git commit -m "rundot init: populate SDK docs and project config"
-```
-
-This is gated on Matt running it (admin CLI). Once done, the `AGENTS.md` doc index resolves correctly and agents can retrieve SDK reference from the local `.rundot-docs/` tree.
+- `rundot init` ran — Rundot game created (ID `HdVhZ0Zcrbz6YOSYBIPd`), config committed as `game.config.prod.json` (portrait orientation, `dist` build path).
+- `npm install` ran — `.rundot-docs/` populated locally via the SDK's postinstall script. `.rundot-docs/` is gitignored and regenerates on every fresh clone, so it's never committed.
+- `AGENTS.md` doc index now resolves correctly. Any harness coming into the repo can read `.rundot-docs/rundot-developer-platform/api/*.md` for SDK source-of-truth.
 
 ## Phase 2 — portable harness surface (flesh out) ⏳ NEXT
 

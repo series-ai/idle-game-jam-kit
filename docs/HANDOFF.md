@@ -79,18 +79,20 @@ idle-game-jam-kit/
 
 Phase 1 (✅): template scaffold + identity rewrite + harness surface + architecture docs. First commit on `main`.
 
-## One-time setup Matt needs to do himself
+## First-run setup (already done in Phase 1.5)
 
-The template doesn't ship `.rundot-docs/`. It gets populated by `rundot init`. The kit's `AGENTS.md` indexes `.rundot-docs/` so harnesses can read SDK source-of-truth, but until `rundot init` runs that reference is dead. Steps Matt should run once:
+- `rundot init` has been run — game ID `HdVhZ0Zcrbz6YOSYBIPd`, config committed as `game.config.prod.json`.
+- `npm install` has been run — `.rundot-docs/` is populated locally (it's `.gitignore`d; the SDK's postinstall script regenerates it on every fresh clone after `npm install`).
+
+For a fresh clone in a new environment:
 
 ```bash
 cd ~/idle-game-jam-kit
-rundot init    # generates game.config.prod.json + .rundot-docs/
-git add .rundot-docs/ game.config.prod.json
-git commit -m "rundot init: populate SDK docs and project config"
+npm install    # populates node_modules + regenerates .rundot-docs/
+npm run dev    # boots the Rundot sandbox
 ```
 
-The `rundot` CLI installer requires admin/PowerShell — Matt's deny rules typically block agents from running it, so this is his job. If `rundot` is already on the path, an agent can run `rundot init` and commit the output.
+No additional Rundot CLI setup is needed unless you're deploying.
 
 ## What's next
 
