@@ -18,3 +18,37 @@
     transform: scale(1.06);
   }
 }
+
+/* Production bar sweep (automated generators). */
+@keyframes kit-progress {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+/* Tap feedback: a quick press-in on any interactive kit button. */
+.kit-btn {
+  transition: transform 80ms ease;
+}
+.kit-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+/* Brief highlight when a generator levels up. */
+@keyframes kit-levelup {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+  }
+  30% {
+    box-shadow: 0 0 0 2px var(--kit-color-soft, #f5c542);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+  }
+}
+.kit-levelup-flash {
+  animation: kit-levelup 400ms ease-out;
+}

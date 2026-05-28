@@ -11,6 +11,7 @@ import type { GeneratorDef } from '../../idle/game/types';
 export const SLOW_POUR_GENERATORS: readonly GeneratorDef[] = [
   {
     id: 'camp_kettle',
+    icon: '🫖',
     name: 'Camp Kettle',
     baseCost: 50,
     costMultiplier: 1.15,
@@ -20,6 +21,7 @@ export const SLOW_POUR_GENERATORS: readonly GeneratorDef[] = [
   },
   {
     id: 'french_press',
+    icon: '🍵',
     name: 'French Press',
     baseCost: 500,
     costMultiplier: 1.15,
@@ -29,6 +31,7 @@ export const SLOW_POUR_GENERATORS: readonly GeneratorDef[] = [
   },
   {
     id: 'drip_brewer',
+    icon: '☕',
     name: 'Drip Brewer',
     baseCost: 6_000,
     costMultiplier: 1.15,
@@ -38,6 +41,7 @@ export const SLOW_POUR_GENERATORS: readonly GeneratorDef[] = [
   },
   {
     id: 'espresso_bar',
+    icon: '☕',
     name: 'Espresso Bar',
     baseCost: 70_000,
     costMultiplier: 1.15,
@@ -47,6 +51,7 @@ export const SLOW_POUR_GENERATORS: readonly GeneratorDef[] = [
   },
   {
     id: 'drum_roaster',
+    icon: '🔥',
     name: 'Drum Roaster',
     baseCost: 900_000,
     costMultiplier: 1.15,
@@ -56,6 +61,7 @@ export const SLOW_POUR_GENERATORS: readonly GeneratorDef[] = [
   },
   {
     id: 'microlot_estate',
+    icon: '🌱',
     name: 'Micro-Lot Estate',
     baseCost: 13_000_000,
     costMultiplier: 1.15,

@@ -12,6 +12,8 @@ import type { CurrencyLedger } from '../currency/ledger';
 export interface GeneratorDef {
   id: string;
   name: string;
+  /** Display glyph/emoji for the generator card (cosmetic). */
+  icon?: string;
   /** Soft-currency cost of the first level. */
   baseCost: number;
   /** Geometric cost growth per level (1.07–1.15 per idle-design rule 3). */
