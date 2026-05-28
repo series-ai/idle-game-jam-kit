@@ -52,7 +52,13 @@ export interface GameActions {
   setLastSessionEnd(ms: number): void;
 }
 
-export type GameStore = GameState & GameActions;
+/** Static, non-persisted data exposed on the store for components to read. */
+export interface GameStatics {
+  /** The generator definitions this store was built with (config, not saved). */
+  readonly defs: readonly GeneratorDef[];
+}
+
+export type GameStore = GameState & GameActions & GameStatics;
 export type GameStoreApi = StoreApi<GameStore>;
 
 function initialGenerators(defs: GeneratorDef[]): Record<string, GeneratorState> {
@@ -94,6 +100,7 @@ export function createGameStore(
     return {
       ...defaultState(defs),
       ...initial,
+      defs,
 
       buyGenerator(id, quantity) {
         const def = defsById.get(id);

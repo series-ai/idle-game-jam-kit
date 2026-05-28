@@ -1,0 +1,25 @@
+/*
+ * Slow Pour theme — a warm coffee-roastery palette.
+ *
+ * The kit's UI components read these --kit-color-* custom properties (see
+ * src/idle/ui/tokens.ts). A creator reskins the whole kit by overriding this
+ * one file; component code never changes.
+ */
+.slow-pour-root {
+  --kit-color-bg: #1a120b;
+  --kit-color-surface: #2a1c12;
+  --kit-color-surface-alt: #3a2818;
+  --kit-color-text: #f6ece0;
+  --kit-color-text-dim: #b89a82;
+  --kit-color-accent: #c98a3c;
+  --kit-color-accent-text: #1a120b;
+  --kit-color-disabled: #4a3a2c;
+  --kit-color-soft: #e8b873;
+  --kit-color-premium: #6fc9b5;
+  --kit-color-prestige: #d9a6ff;
+
+  height: 100%;
+  background: var(--kit-color-bg);
+  color: var(--kit-color-text);
+  font-family: system-ui, -apple-system, sans-serif;
+}
