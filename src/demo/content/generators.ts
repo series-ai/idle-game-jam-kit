@@ -11,6 +11,7 @@ import type { GeneratorDef } from '../../idle/game/types';
 export const SLOW_POUR_GENERATORS: readonly GeneratorDef[] = [
   {
     id: 'camp_kettle',
+    art: '/businesses/camp_kettle.png',
     scene: { x: 0.25, y: 0.12 },
     icon: '🫖',
     name: 'Camp Kettle',
@@ -22,6 +23,7 @@ export const SLOW_POUR_GENERATORS: readonly GeneratorDef[] = [
   },
   {
     id: 'french_press',
+    art: '/businesses/french_press.png',
     scene: { x: 0.7, y: 0.26 },
     icon: '🍵',
     name: 'French Press',
@@ -33,6 +35,7 @@ export const SLOW_POUR_GENERATORS: readonly GeneratorDef[] = [
   },
   {
     id: 'drip_brewer',
+    art: '/businesses/drip_brewer.png',
     scene: { x: 0.28, y: 0.42 },
     icon: '☕',
     name: 'Drip Brewer',
@@ -44,6 +47,7 @@ export const SLOW_POUR_GENERATORS: readonly GeneratorDef[] = [
   },
   {
     id: 'espresso_bar',
+    art: '/businesses/espresso_bar.png',
     scene: { x: 0.72, y: 0.56 },
     icon: '☕',
     name: 'Espresso Bar',
@@ -55,6 +59,7 @@ export const SLOW_POUR_GENERATORS: readonly GeneratorDef[] = [
   },
   {
     id: 'drum_roaster',
+    art: '/businesses/drum_roaster.png',
     scene: { x: 0.3, y: 0.72 },
     icon: '🔥',
     name: 'Drum Roaster',
@@ -66,6 +71,7 @@ export const SLOW_POUR_GENERATORS: readonly GeneratorDef[] = [
   },
   {
     id: 'microlot_estate',
+    art: '/businesses/microlot_estate.png',
     scene: { x: 0.7, y: 0.88 },
     icon: '🌱',
     name: 'Micro-Lot Estate',

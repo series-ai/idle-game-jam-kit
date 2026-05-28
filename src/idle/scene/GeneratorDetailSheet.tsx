@@ -6,6 +6,7 @@
 import { useGeneratorCard, BUY_MODES } from '../game/useGeneratorCard';
 import { formatBigNumber } from '../big-number/format';
 import { ProductionBar } from '../juice/ProductionBar';
+import { BuildingArt } from './BuildingArt';
 import { tokens } from '../ui/tokens';
 import type { GeneratorDef } from '../game/types';
 
@@ -38,7 +39,7 @@ export function GeneratorDetailSheet({ def, onClose }: { def: GeneratorDef; onCl
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span aria-hidden style={{ fontSize: 30 }}>{def.icon ?? '⚙️'}</span>
+          <BuildingArt def={def} size={40} />
           <div style={{ flex: 1 }}>
             <strong style={{ fontSize: 18 }}>{def.name}</strong>
             <div style={{ color: tokens.colorTextDim, fontSize: 13 }}>

@@ -14,6 +14,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useGeneratorCard } from '../game/useGeneratorCard';
 import { formatBigNumber } from '../big-number/format';
 import { ProductionBar } from '../juice/ProductionBar';
+import { BuildingArt } from './BuildingArt';
 import { tokens } from '../ui/tokens';
 import type { GeneratorDef } from '../game/types';
 
@@ -90,7 +91,7 @@ export function BusinessNode({ def, onSelect }: { def: GeneratorDef; onSelect: (
       >
         {/* roof accent */}
         <div style={{ width: '100%', height: 5, borderRadius: 999, background: c.locked ? tokens.colorTextDim : tokens.colorSoft }} />
-        <span aria-hidden style={{ fontSize: 34, lineHeight: 1 }}>{def.icon ?? '🏠'}</span>
+        <BuildingArt def={def} size={56} />
         <span style={{ fontSize: 11, color: tokens.colorText, fontWeight: 600, textAlign: 'center', lineHeight: 1.1 }}>{def.name}</span>
         <span style={{ fontSize: 10, color: tokens.colorTextDim }}>
           {c.locked ? 'Build' : `Lv. ${c.level}`}

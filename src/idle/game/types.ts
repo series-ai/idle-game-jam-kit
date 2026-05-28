@@ -12,8 +12,10 @@ import type { CurrencyLedger } from '../currency/ledger';
 export interface GeneratorDef {
   id: string;
   name: string;
-  /** Display glyph/emoji for the generator card (cosmetic). */
+  /** Display glyph/emoji for the generator card (cosmetic; fallback for `art`). */
   icon?: string;
+  /** Image URL for the business building art on the map (falls back to `icon`). */
+  art?: string;
   /** Placement on the game-scene map: normalized 0..1 coordinates (cosmetic). */
   scene?: { x: number; y: number };
   /** Soft-currency cost of the first level. */
