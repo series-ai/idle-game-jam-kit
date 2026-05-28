@@ -21,9 +21,12 @@ export function ProfileScreen() {
     getServerNow()
       .then(setNow)
       .catch(() => setNow(Date.now()));
+    // import.meta.env.DEV guarantees the console is reachable under `npm run dev`
+    // even if the SDK doesn't report dev-mode; canSeeDebugConsole adds the
+    // owner/editor path for inspecting a live production build.
     canSeeDebugConsole()
-      .then(setDebugAllowed)
-      .catch(() => setDebugAllowed(false));
+      .then((allowed) => setDebugAllowed(allowed || import.meta.env.DEV))
+      .catch(() => setDebugAllowed(import.meta.env.DEV));
   }, []);
 
   return (
