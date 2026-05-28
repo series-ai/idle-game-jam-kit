@@ -19,6 +19,19 @@ The repo at this point: clean React + Vite + Rundot SDK template, identity rewri
 
 ---
 
+## Phase 1.5 — Matt's one-time `rundot init` (manual)
+
+The template doesn't ship `.rundot-docs/`. It gets populated by `rundot init`.
+
+```bash
+cd ~/idle-game-jam-kit
+rundot init
+git add .rundot-docs/ game.config.prod.json
+git commit -m "rundot init: populate SDK docs and project config"
+```
+
+This is gated on Matt running it (admin CLI). Once done, the `AGENTS.md` doc index resolves correctly and agents can retrieve SDK reference from the local `.rundot-docs/` tree.
+
 ## Phase 2 — portable harness surface (flesh out) ⏳ NEXT
 
 The skeletons exist; this phase fleshes them out so any agent harness arriving fresh has high-resolution context.
