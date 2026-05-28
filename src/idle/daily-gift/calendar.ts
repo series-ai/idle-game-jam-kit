@@ -17,6 +17,20 @@ export interface DailyReward {
   amount: number;
 }
 
+/**
+ * Kit-default 7-day calendar: five soft-currency days, two premium days
+ * (days 3 and 6). Creators retune amounts/cadence per theme.
+ */
+export const DEFAULT_DAILY_REWARDS: readonly DailyReward[] = [
+  { currency: 'soft', amount: 1000 },
+  { currency: 'soft', amount: 1500 },
+  { currency: 'premium', amount: 25 },
+  { currency: 'soft', amount: 2000 },
+  { currency: 'soft', amount: 2500 },
+  { currency: 'premium', amount: 50 },
+  { currency: 'soft', amount: 3000 },
+];
+
 /** Whole UTC days since the Unix epoch. */
 export function dayIndexUtc(nowMs: number): number {
   return Math.floor(nowMs / DAY_MS);

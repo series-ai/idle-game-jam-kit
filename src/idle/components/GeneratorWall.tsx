@@ -11,6 +11,7 @@ import { GeneratorCard } from './GeneratorCard';
 import { PrestigeBar } from '../prestige/PrestigeBar';
 import { PiggyBankWidget } from '../piggy-bank/PiggyBankWidget';
 import { ActionRibbon } from '../action-ribbon/ActionRibbon';
+import { FlybyLayer } from '../flyby/FlybyLayer';
 import { tokens } from '../ui/tokens';
 
 export function GeneratorWall() {
@@ -19,6 +20,7 @@ export function GeneratorWall() {
   return (
     <div
       style={{
+        position: 'relative',
         display: 'flex',
         flexDirection: 'column',
         gap: tokens.gap,
@@ -26,8 +28,10 @@ export function GeneratorWall() {
         background: tokens.colorBg,
         padding: tokens.gap,
         boxSizing: 'border-box',
+        overflow: 'hidden',
       }}
     >
+      <FlybyLayer />
       <CurrencyHud />
       <ActionRibbon />
       <PrestigeBar />

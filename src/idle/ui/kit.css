@@ -1,0 +1,20 @@
+/* Kit-level animations shared by idle components. Imported once at app root. */
+
+@keyframes kit-flyby-drift {
+  from {
+    transform: translateX(-20%);
+  }
+  to {
+    transform: translateX(120vw);
+  }
+}
+
+@keyframes kit-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}

@@ -22,6 +22,10 @@ export interface GeneratorDef {
   baseDurationSeconds: number;
   /** Soft-currency cost to hire this generator's manager (grants automation). */
   managerHireCost: number;
+  /** Manager display name (cosmetic). Defaults to "<name> Manager". */
+  managerName?: string;
+  /** Cosmetic star rating 1–5 (docs/idle-design.md rule 12 — never a stat boost). */
+  managerStars?: number;
 }
 
 /** Dynamic per-player generator state. */
