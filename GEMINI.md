@@ -3,16 +3,16 @@
 
 # Gemini CLI — Idle Game Jam Kit
 
-Start by reading [`AGENTS.md`](AGENTS.md) for the project intro and doc index. This file holds Gemini-specific notes only.
+Start by reading [`AGENTS.md`](AGENTS.md) for the project intro, the doc index, and the conventions to keep intact. This file holds Gemini-specific notes only.
 
 ## Tooling mapping
 
-If you encounter instructions in `AGENTS.md` or other docs that reference Claude-Code-specific surfaces (`mcp__*`, `Skill`, `Agent` tool), translate to your equivalent:
+Where `AGENTS.md` or other docs reference Claude-Code-specific surfaces (`mcp__*`, `Skill`, `Agent` tool), translate to your equivalent:
 
 - File edits → your built-in file edit tool
 - Shell commands → your shell execution tool
-- Browser interaction → no Preview server; use whatever browser-driving tool you have, but Matt prefers driving the dev server in his own terminal
+- Browser interaction → your browser-driving tool, pointed at a signed-in browser (see below)
 
-## Working conventions
+## Previewing the game
 
-Same as Claude's: see [`CLAUDE.md`](CLAUDE.md) "Working conventions" section. No emojis. One question per message during brainstorming. Always recommend an answer.
+The game runs inside the Run.Game playground sandbox, which needs a Firebase OAuth sign-in popup. Run `npm run dev` and open the printed URL in a normal browser where you're signed in to Run.Game; SDK-authenticated calls fail silently inside sandboxed preview iframes that block the popup. Don't run a second preview server alongside `npm run dev`.

@@ -2,7 +2,7 @@
 
 Opinionated default contract for each Rundot SDK surface the kit pre-wires.
 
-**Audience:** any agent harness or creator building idle modules on top of this kit. Tells you which SDK surfaces are pre-wired, what defaults the wrappers ship, what's configurable, and where the kit's stance differs from a naive SDK call.
+**Audience:** anyone building idle modules on top of this kit. It tells you which SDK surfaces are pre-wired, what defaults the wrappers ship, what's configurable, and where the kit's stance differs from a naive SDK call.
 
 **Source of truth for the SDK API itself:** [`.rundot-docs/rundot-developer-platform/api/`](../.rundot-docs/rundot-developer-platform/api/). The docs are regenerated on `npm install`; treat them as canonical when there's a mismatch between this file and the SDK.
 
@@ -16,7 +16,7 @@ App code (`src/App.tsx`, `src/demo/*`) and idle modules (`src/idle/*`) must **ne
 
 **Why.** Centralizes the error-handling pattern, the test-mock seam, the dev-vs-prod gates, and the kit's opinions. If the SDK ever changes shape (it's beta in several surfaces), one file changes per surface — not the whole codebase.
 
-**How to enforce.** ESLint can be configured to disallow `RundotGameAPI` imports outside `src/services/*`. The kit ships this rule in Phase 4 alongside the service implementations.
+**How to enforce.** Add an ESLint rule disallowing `RundotGameAPI` imports outside `src/services/*`, so a stray direct call gets caught in review.
 
 ### 2. Fail loud — but distinguish "best-effort" from "load-bearing"
 
@@ -27,14 +27,14 @@ The kit splits SDK calls into two categories:
 - **Load-bearing.** Storage reads, IAP purchases, simulation state, rewarded-ad results — anything the user-visible UX depends on. These wrap in `try/catch`; on failure they throw a *typed* error the caller handles explicitly (welcome-back modal toast, retry queue, etc.). Never silent-default substitute.
 - **Best-effort.** Analytics events, log calls, haptics, fire-and-forget notifications. These attach `.catch(() => {})` (or the `catchVoid` helper from [`.rundot-docs/.../error-handling.md`](../.rundot-docs/rundot-developer-platform/error-handling.md)). Failure does not affect the user-visible UX.
 
-The kit also ships a global `unhandledrejection` handler as a safety net (`src/services/_runtime.ts`, Phase 4) — but it's not a substitute for per-call wrapping. The safety net exists to keep an unforeseen unhandled rejection from crashing a creator's game; the per-call wrapping exists to make every SDK call's failure mode explicit.
+The kit also ships a global `unhandledrejection` handler as a safety net (`src/services/_runtime.ts`) — but it's not a substitute for per-call wrapping. The safety net exists to keep an unforeseen unhandled rejection from crashing a creator's game; the per-call wrapping exists to make every SDK call's failure mode explicit.
 
 ---
 
 ## Wrapper pattern
 
 ```typescript
-// src/services/storage.ts (target shape — Phase 4)
+// src/services/storage.ts (shape)
 import RundotGameAPI from '@series-inc/rundot-game-sdk/api'
 
 const SAVE_KEY = 'kit_save_v1'
@@ -75,9 +75,9 @@ Every per-surface wrapper exports the SDK API surface as **typed functions on th
 **What's wired.**
 - One canonical save key: `kit_save_v1`. Single-blob save state. Schema version embedded in the key suffix so migrations can run.
 - Save cadence: every **30 seconds** during active play, plus on every `lifecycles.onPause` / `onSleep` / `onQuit` (rule 6 in `lifecycles` section below).
-- Read on `lifecycles.onResume`. If absent, treat as first launch and run FTUE.
+- Read on `lifecycles.onResume`. If absent, treat as first launch.
 - Big numbers serialized as strings (the SDK's `BE:` prefix convention).
-- Schema migrations live in `src/services/storage-migrations/`. Each migration is a pure `(prevSchema) => nextSchema` function, run sequentially on load.
+- Schema migrations run sequentially on load. The migration chain lives in `src/services/storage.ts` (empty at v1; each entry is a pure `(prev) => next` transform).
 
 **What's configurable.**
 - Save key prefix (creator can change `kit` to their game's slug if they want multiple-game-per-kit support, but this is rare).
@@ -96,34 +96,19 @@ Every per-surface wrapper exports the SDK API surface as **typed functions on th
 
 ---
 
-### SIMULATION — `src/services/simulation.ts`
+### ECONOMY STATE — client-authoritative in v1
 
-**Wraps:** [`RundotGameAPI.simulation`](../.rundot-docs/rundot-developer-platform/api/SERVER_AUTHORITATIVE.md), including the [building-timers patterns](../.rundot-docs/rundot-developer-platform/api/BUILDING_TIMERS.md).
+**Not wrapped.** The kit does **not** ship a `simulation.ts` service. In v1, all economy state — soft / premium / prestige currency, generator levels, prestige count — lives in the client-side game store (`src/idle/game/store.ts`) and is persisted through `src/services/storage.ts`. Production accrues client-side: a `requestAnimationFrame` tick while the game is open, and timestamp math (against server time — see TIME below) while it's away.
 
-> **Important correction vs PRD.** The PRD references `SERVER_AUTHORITATIVE` and `BUILDING_TIMERS` as separate surfaces. In the actual SDK, both are the *simulation API*. The kit treats them as one service.
+**What that means for you.** This is the right default for a jam: no server round-trips, instant buys, simple to reason about. The trade-off is that progression is editable by a determined player who tampers with the local save. For fun-or-vibes voting that's fine; for a competition with real stakes it isn't.
 
-**What's wired.**
-- Server-authoritative state for **prestige currency** (`currency_prestige` simulation entity). The PRD's "active-run state local-first, prestige currency server-authoritative" rule is enforced by what's modeled in the simulation config vs `appStorage`.
-- Generator production cycles configured as auto-restart recipes per the building-timers pattern (`brick_generation` style — see [`BUILDING_TIMERS.md`](../.rundot-docs/rundot-developer-platform/api/BUILDING_TIMERS.md) lines 165–245).
-- Offline accrual: the `offline_accrual_reconcile` trigger recipe computes elapsed time from server-anchored `last_session_end` on resume. See [PRD § Simulation Economy](prd.md) for the entity catalog.
-- `subscribeAsync` for real-time entity + active-run updates. Wrapper exposes a typed React hook `useSimulationState()` that auto-resubscribes on remount.
-- Simulation config (`entities`, `recipes`) lives in `config.json` at the project root — **not** in `game.config.prod.json`. The kit ships a default `config.json` with the idle entity catalog; creators extend it.
+**The extension point.** Run.Game's server-authoritative economy lives behind [`RundotGameAPI.simulation`](../.rundot-docs/rundot-developer-platform/api/SERVER_AUTHORITATIVE.md) — which also covers the [building-timers patterns](../.rundot-docs/rundot-developer-platform/api/BUILDING_TIMERS.md); they're one API, not two. To harden a competitive game, the highest-value move is to make **prestige currency** server-authoritative:
 
-**What's configurable.**
-- Per-generator `baseRate`, `ratePerLevel`, `baseDuration`, `baseCost`, `costMultiplier` — all in entity `metadata`.
-- Bulk-buy concurrency policy. Default: `concurrency: "global:generator_upgrade"` with `maxConcurrency: 100` (effectively no queue, instant buys). Creators wanting timed upgrades change `maxConcurrency: 1` and add a `duration` formula.
-- Storage caps (Vault entity). Default 10,000; creators tune.
+1. Add `src/services/simulation.ts` following the [wrapper pattern](#wrapper-pattern).
+2. Model prestige currency as a simulation entity; keep fast-moving active-run state (soft currency, generator levels) client-side for responsiveness.
+3. Read it on resume via `getStateAsync` / `subscribeAsync` and reconcile against the local store.
 
-**Fail-loud rules.**
-- `getStateAsync` reject → throw typed error; welcome-back / generator-wall load states surface "Couldn't load — retrying" toast and the kit's `subscribeAsync` reconnect loop retries every 5s.
-- Recipe execution reject → typed error includes `message` from the SDK. UI surfaces "Upgrade failed: [reason]" via Toaster. Don't silently no-op.
-- Concurrency conflicts (`"Another upgrade is already running"`) → surfaced verbatim from the SDK message field; the wrapper doesn't try to be clever about it.
-
-**Dev/prod differences.**
-- Per [`SERVER_AUTHORITATIVE.md`](../.rundot-docs/rundot-developer-platform/api/SERVER_AUTHORITATIVE.md): **the simulation API only runs inside the Rundot host environment.** Mock harnesses throw helpful errors. The kit's tests use a mock simulation client; production traffic always hits the real API.
-- Dev sandbox: simulation state is isolated per game-build. The debug console's "reset state" tool calls `simulation.resetStateAsync()` for fast iteration.
-
-**Why simulation for prestige currency.** Local-only prestige currency would be trivially exploitable (rewrite localStorage, claim infinite multiplier). Server-authoritative makes prestige currency a real progression axis, which is the whole point of the prestige loop (`docs/idle-design.md` rule 5).
+Local-only prestige currency is trivially exploitable (rewrite the save, claim an infinite multiplier); server-authoritative makes it a real progression axis. That's the whole point of the prestige loop ([`docs/idle-design.md`](idle-design.md) rule 5) — so wire this before running anything with stakes.
 
 ---
 
@@ -134,7 +119,7 @@ Every per-surface wrapper exports the SDK API surface as **typed functions on th
 **What's wired.**
 - Single canonical "now" source: `getServerNow(): Promise<number>` — calls `RundotGameAPI.requestTimeAsync()` and returns `serverTime` as a Unix-ms timestamp. (The installed SDK `.d.ts` surfaces the time method **flat on the root object**, not under a `.time` namespace as the platform docs show — verified against the real types.)
 - 5-minute in-memory cache. First call hits the network; subsequent calls within 5min return cached value plus client-clock-delta. Refreshes on `lifecycles.onAwake`.
-- Used by `src/idle/offline-progress/`, `src/idle/daily-gift/`, `src/services/simulation.ts` (for `last_session_end` writes).
+- Used by `src/idle/offline-progress/`, `src/idle/daily-gift/`, and the lifecycle save path (for `last_session_end` writes).
 
 **What's configurable.**
 - Cache TTL (default 5 minutes per the SDK's `Time API` best-practice guidance).
@@ -173,15 +158,15 @@ Every per-surface wrapper exports the SDK API surface as **typed functions on th
 
 **Wraps:** [`RundotGameAPI.notifications`](../.rundot-docs/rundot-developer-platform/api/NOTIFICATIONS.md).
 
-**What's wired (5 default triggers).**
+**Default triggers.**
 
 | Notification ID | Scheduled when | Delay | Copy | Deep link |
 |---|---|---|---|---|
-| `offline_cap_full` | `onPause` / `onSleep` | `offlineCap` value (default 4h) | "Your factories are full!" / "Come collect what they made." | `GeneratorWall` (auto-opens `WelcomeBackModal`) |
+| `offline_cap_full` | `onPause` / `onSleep` | `offlineCap` value (default 4h) | "Your factories are full!" / "Come collect what they made." | Play screen (auto-opens `WelcomeBackModal`) |
 | `daily_gift_ready` | Player claims today's gift | 24h | "Daily gift ready!" / "Today's reward is waiting." | `ProfileScreen` → `DailyGiftSheet` |
 | `prestige_unlock_predicted` | First run starts after first prestige | ~120 min (tunable) | "Prestige is close!" / "Trade your run for permanent power." | `PrestigeScreen` |
-| `event_starting` | Themed-event window approaches (when module enabled) | Creator-defined | "[Event] starting soon!" / "Don't miss the rewards." | `GeneratorWall` (event tab) |
-| `simulation_recipe_complete` | Long-running simulation recipe ≥ 1h scheduled | At recipe `expiresAt` | "[Recipe name] complete!" / "Tap to collect." | `GeneratorWall` |
+
+The notification type also reserves two IDs — `event_starting` and `simulation_recipe_complete` — for features the kit doesn't ship in v1 (themed events, server-side simulation recipes). The copy templates exist; they fire only once you wire those features.
 
 Auto-cancel on app open. The wrapper iterates `getAllScheduledLocalNotifications()` and cancels everything in the kit's namespace when `lifecycles.onResume` fires — players aren't woken by a notification they already actioned.
 
@@ -199,7 +184,7 @@ Auto-cancel on app open. The wrapper iterates `getAllScheduledLocalNotifications
 
 **Dev/prod differences.** None — local notifications work the same in dev and prod.
 
-**Server-scheduled notifications.** The simulation API has a `send_notification` effect (see [`SERVER_AUTHORITATIVE.md`](../.rundot-docs/rundot-developer-platform/api/SERVER_AUTHORITATIVE.md) lines 167–219) that schedules push via the platform's backend. The kit's `simulation_recipe_complete` notification (above) uses this path so completion notifications fire even if the player never reopened the app after scheduling.
+**Server-scheduled notifications.** The simulation API has a `send_notification` effect (see [`SERVER_AUTHORITATIVE.md`](../.rundot-docs/rundot-developer-platform/api/SERVER_AUTHORITATIVE.md)) that schedules push via the platform's backend, so a notification fires even if the player never reopens the app. If you add the simulation service (see ECONOMY STATE above), route `simulation_recipe_complete` through this path.
 
 ---
 
@@ -229,7 +214,7 @@ That's it. No interstitial function. No banner. No "monetization service" with a
 
 **What's wired.**
 - Internal call sequence: `isRewardedAdReadyAsync` → `showRewardedAdAsync`. Per the SDK guidance, the kit calls the readiness check first and **hides** the rewarded CTA when false (does not show a disabled state).
-- Frequency cap: 5 rewarded views per UTC day across all 5 placements ([`docs/prd.md` § Rewarded Ads](prd.md)). The cap is enforced client-side in the wrapper using `appStorage` counter + `time.requestTimeAsync` for the UTC reset.
+- Frequency cap: 5 rewarded views per UTC day across all placements (default; tunable). The cap is enforced client-side in the wrapper using an `appStorage` counter + `time.requestTimeAsync` for the UTC reset.
 - Analytics events fired: `rewarded_ad_offered` (when CTA visible), `rewarded_ad_watched` (when `showRewardedAdAsync` resolves true), `rewarded_ad_dismissed` (when false).
 
 **What's configurable.**
@@ -247,7 +232,7 @@ That's it. No interstitial function. No banner. No "monetization service" with a
 
 **How to add a forced ad (don't).** A creator who really wants interstitials must:
 1. Edit `src/services/ads.ts` to export a wrapper around `RundotGameAPI.ads.showInterstitialAd`. Visible code change.
-2. Document the placement gating (new-player suppression, IAP-buyer 48h, etc. — see [PRD § Interstitial Ads](prd.md)).
+2. Document the placement gating you'll add (new-player suppression, an IAP-buyer cooldown, etc.).
 3. Accept the trade-off documented in [`docs/idle-design.md`](idle-design.md) rule 10.
 
 The kit makes the antipattern visible by *not shipping the wrapper*. If you have to write code to enable forced ads, you have to think about it.
@@ -280,7 +265,7 @@ Calibrated against the *AdCap* canonical 99/499/999 tier structure, pared to 3 f
 
 **What's configurable.**
 - The 3 IAP product IDs and contents (creator can rename, retune contents, change Runbucks pricing — the platform's product definitions are authored separately and the kit's config maps them).
-- Per-tier subscription benefits ([PRD § Subscription Products](prd.md): CORE = 50 premium daily + no interstitials + 6h offline cap, etc.).
+- Per-tier subscription benefits (e.g. a CORE tier might grant 50 premium daily + no interstitials + a 6h offline cap).
 
 **Fail-loud rules.**
 - `purchaseProduct` reject → typed error with reason. UI surfaces "Purchase failed: [reason]" toast. Common reasons: `INSUFFICIENT_FUNDS` (caller redirects to platform store via `openPlatformStore`), `USER_CANCELLED` (silent — no toast), `NETWORK_ERROR` (retry CTA).
@@ -300,7 +285,7 @@ Calibrated against the *AdCap* canonical 99/499/999 tier structure, pared to 3 f
 **Wraps:** [`RundotGameAPI.leaderboard`](../.rundot-docs/rundot-developer-platform/api/LEADERBOARD.md) (BETA).
 
 **What's wired.**
-- **Simple mode** (per [PRD § Recommendations Applied](prd.md): "Simple mode (lifetime) by default"). No token, no score sealing. The 60-second per-player rate limit and anti-cheat trust-score system from the SDK apply automatically.
+- **Simple mode** (lifetime score), by default. No token, no score sealing. The 60-second per-player rate limit and anti-cheat trust-score system from the SDK apply automatically.
 - Default leaderboard: lifetime `prestige_count`. Period: `alltime`.
 - Score submit fires on every prestige action (debounced; one submit per prestige, not per increment).
 - Query helpers: `getTopN(n: number)`, `getPodiumWithContext(top, ahead, behind)`, `getMyRank()`.
@@ -327,7 +312,7 @@ Calibrated against the *AdCap* canonical 99/499/999 tier structure, pared to 3 f
 
 **Wraps:** [`RundotGameAPI.analytics`](../.rundot-docs/rundot-developer-platform/api/ANALYTICS.md).
 
-**Kit-shipped events** (always-on; cannot be disabled — the kit needs these for its own observability):
+**Kit-defined events** (the analytics service itself is always on — it can't be disabled, since the kit relies on it for observability — and these are the event names the kit defines; the wrappers emit the ones tied to a wired moment):
 
 - `game_opened`, `session_end`, `screen_viewed`
 - `ftue_started`, `ftue_completed`
@@ -340,9 +325,9 @@ Calibrated against the *AdCap* canonical 99/499/999 tier structure, pared to 3 f
 - `subscription_status_checked`, `subscription_purchase_started`, `subscription_purchase_complete`
 - `iap_funnel_piggy_bank_full` — the kit's primary first-purchase conversion trigger ([`docs/idle-design.md`](idle-design.md) rule 10)
 
-Full schema in [PRD § Analytics Events](prd.md) and [PRD § Monetization Analytics](prd.md).
+See [`ANALYTICS.md`](../.rundot-docs/rundot-developer-platform/api/ANALYTICS.md) for the event and parameter schema the SDK expects.
 
-**Funnel tracking.** The kit's FTUE-to-first-prestige funnel uses `trackFunnelStep`:
+**Funnel tracking.** A suggested onboarding-to-first-prestige funnel via `trackFunnelStep` — emit each step from the matching moment in your game (the kit pre-defines the event names; the moments are yours to wire):
 
 ```
 1 ftue_started → 2 first_generator_purchased → 3 first_manager_hired → 4 first_prestige
@@ -419,7 +404,7 @@ Full schema in [PRD § Analytics Events](prd.md) and [PRD § Monetization Analyt
 
 **Wraps:** [`RundotGameAPI.system`](../.rundot-docs/rundot-developer-platform/api/ENVIRONMENT.md).
 
-> **Important correction vs PRD.** The PRD writes `RundotAPI.environment.isDevelopment`. The actual SDK path is `RundotGameAPI.system.getEnvironment().isDevelopment`. The kit's wrapper exposes this as `isDev()` so callers don't depend on the SDK structure.
+> **Note.** The SDK path is `RundotGameAPI.system.getEnvironment().isDevelopment`. The kit's wrapper exposes this as `isDev()` so callers don't depend on the SDK structure.
 
 **What's wired.**
 - `isDev(): boolean` — wraps `system.getEnvironment().isDevelopment`. Used to gate the debug console.
@@ -450,12 +435,12 @@ The kit deliberately does not pre-wire these surfaces. Creators can add them by 
 | `EXPERIMENTS` | Adjacent to the kit's `isDev()` gate but distinct — A/B testing infrastructure. Creators add when they're running tests. |
 | `AI` | Not part of the idle canon. Creators add for procedural content or generative features. |
 | `GACHA_SYSTEM` | Conflicts with [`docs/idle-design.md`](idle-design.md) rule 12 (cosmetic, non-extractable collection). If a creator wants gacha, they're building a different genre. |
-| `MULTIPLAYER` | Co-op contracts (the *Egg, Inc.* Contracts analog) deferred to v2 per PRD. Integration shape documented in [PRD § Game Modes](prd.md). |
+| `MULTIPLAYER` | Co-op contracts (the *Egg, Inc.* Contracts analog) aren't shipped. Add the SDK surface if your game needs real-time or async multiplayer. |
 | `UGC` | User-generated content not in the idle canon. Creators add for level-editor or custom-content features. |
 | `VIDEO`, `HAPTICS`, `IN_APP_MESSAGING` | Creator-elective. Wire as needed; not load-bearing for the genre. |
 | `ASSETS`, `SHARED_ASSETS`, `EMBEDDED_LIBRARIES` | Asset / library plumbing — handled by the kit's Vite build, not via SDK calls. |
 | `PRELOADER`, `SAFE_AREA`, `NAVIGATION` | Platform / UI infrastructure — the kit's scaffold handles these via component patterns, not via service wrappers. |
-| `PROFILE` | Read via `RundotGameAPI.getProfile()` directly in `ProfileScreen` — single call, no wrapper needed. The kit does not mirror player identity into game state ([PRD § Screen: ProfileScreen](prd.md)). |
+| `PROFILE` | Read via `RundotGameAPI.getProfile()` directly in `ProfileScreen` — single call, no wrapper needed. The kit does not mirror player identity into game state. |
 | `CONTEXT` | Read via `RundotGameAPI.context.{launchParams, shareParams, notificationParams}` directly in `App.tsx` boot path. Single call site, no wrapper needed. |
 | `LOGGING` | Use `RundotGameAPI.log()` directly — the kit's wrapper would add no value. (Wrap with `.catch(() => {})` per the SDK guidance.) |
 
@@ -474,40 +459,12 @@ When you need a Rundot surface the kit doesn't wrap:
 
 ---
 
-## Mismatches between PRD and SDK
-
-The PRD ([`docs/prd.md`](prd.md)) was authored upstream and uses slightly different API paths than the actual SDK. The kit's wrappers use the *actual* SDK paths and expose the kit's own API surface, so app/idle code reads the wrappers — not the SDK directly — and is insulated from these mismatches.
-
-| PRD path | Actual SDK path | Kit wrapper |
-|---|---|---|
-| `RundotAPI.appStorage.*` | `RundotGameAPI.appStorage.*` | `src/services/storage.ts` |
-| `RundotAPI.notifications.*` | `RundotGameAPI.notifications.*` | `src/services/notifications.ts` |
-| `RundotAPI.ads.*` | `RundotGameAPI.ads.*` | `src/services/ads.ts` |
-| `RundotAPI.iap.*` | `RundotGameAPI.iap.*` | `src/services/iap.ts` |
-| `RundotAPI.simulation.*` | `RundotGameAPI.simulation.*` | `src/services/simulation.ts` |
-| `RundotAPI.time.getServerTime()` | `RundotGameAPI.requestTimeAsync()` (flat on root — not under `.time`) | `src/services/time.ts` → `getServerNow()` |
-| `iap.spendCurrency` → `{success, newBalance}` | `{ success, error? }` — no `newBalance` | `src/services/iap.ts` refetches balance |
-| `purchaseSubscription(tier, 'MONTHLY')` | lowercase `'weekly' \| 'monthly' \| 'annual'` | `src/services/iap.ts` |
-| `iap.getCurrencyIcon()` → URL string | `{ base64Data }` | `src/services/iap.ts` → returns base64 |
-| `RundotAPI.numbers.*` | `RundotGameAPI.numbers.*` | `src/services/bignumbers.ts` |
-| `RundotAPI.social.shareLinkAsync` | `RundotGameAPI.social.shareLinkAsync` | `src/services/sharing.ts` |
-| `RundotAPI.lifecycle.onResume` | `RundotGameAPI.lifecycles.onResume` (plural) | `src/services/lifecycles.ts` |
-| `RundotAPI.environment.isDevelopment` | `RundotGameAPI.system.getEnvironment().isDevelopment` | `src/services/environment.ts` → `isDev()` |
-| `RundotAPI.analytics.recordCustomEvent` | `RundotGameAPI.analytics.recordCustomEvent` | `src/services/analytics.ts` |
-| `RundotAPI.analytics.trackFunnelStep` | `RundotGameAPI.analytics.trackFunnelStep` | `src/services/analytics.ts` |
-| `RundotAPI.leaderboard.*` | `RundotGameAPI.leaderboard.*` | `src/services/leaderboard.ts` |
-| `RundotAPI.getProfile()` | `RundotGameAPI.getProfile()` | (direct call in `ProfileScreen`) |
-
-If you spot another mismatch while implementing, fix it in the wrapper and add a row here. Treat the SDK as the source of truth on shape; treat the PRD as the source of truth on intent.
-
----
-
 ## Test strategy
 
 Per surface:
 
 1. **Unit test against a mocked SDK.** Test the wrapper's contract — fail-loud cases, default behavior, configurable knobs. The mock lives in `src/services/__mocks__/rundot-game-sdk.ts`.
-2. **Integration test against the dev sandbox.** `npm run dev` boots the playground; the kit's `src/dev/IdleDebugConsole.tsx` provides smoke-test buttons for each surface (Phase 5).
-3. **Manual smoke before merge.** The "clone-to-playable" walkthrough in [`docs/getting-started.md`](getting-started.md) exercises every surface end-to-end.
+2. **Integration test against the dev sandbox.** `npm run dev` boots the playground; walk the real flows (save/load, offline accrual, a purchase, a rewarded ad) against the live SDK.
+3. **Manual smoke before shipping.** The walkthrough in [`docs/getting-started.md`](getting-started.md) exercises every surface end-to-end.
 
-Per the kit's testing rule: **unit tests passing is necessary, never sufficient.** Every surface gets an end-to-end smoke against the real SDK in the dev sandbox before claiming done. See Matt's testing rules in his global dotfiles for the full mandate.
+The principle: **unit tests passing is necessary, never sufficient.** A mocked SDK can't tell you the assembled game works inside the host — so give every surface an end-to-end smoke against the real SDK in the dev sandbox before you ship.

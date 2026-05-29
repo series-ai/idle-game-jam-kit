@@ -2,7 +2,7 @@
 
 The opinionated rules of the idle genre, derived from teardowns of *AdVenture Capitalist*, *Idle Frontier*, and *Egg, Inc.*, reconciled against Series' platform playbooks, and committed into the kit's defaults.
 
-**Audience:** any agent harness building an idle game on this kit, and any creator about to deviate from the defaults. If you forget everything else, remember these twelve rules and the antipatterns below.
+**Audience:** anyone building an idle game on this kit — and especially anyone about to deviate from its defaults. If you forget everything else, remember these twelve rules and the antipatterns below.
 
 **How to use this doc:**
 
@@ -94,7 +94,7 @@ Bulk-buy is table stakes. By mid-run, individual buys take 30+ taps to feel mean
 
 **Kit enforcement.**
 - `src/idle/currency/` — `calculateGeometricSeriesCost` and `calculateMaxAffordableDecimal` exposed.
-- Cost-curve simulator in `src/dev/IdleDebugConsole.tsx` (Phase 5) — creators tune `costMultiplier` and see time-to-each-tier instantly. Tune before shipping.
+- The debug console's **Tune** tab (`src/dev/IdleDebugConsole.tsx`) — edit `costMultiplier` and the rest of each generator's curve against the running game, and read time-to-each-tier from the cost-curve readout. Tune before shipping.
 
 **Violation mode.** Wrong cost curve = wrong wall timing = wrong prestige timing = wrong session feel. The whole loop slips out of alignment. Use the simulator.
 
@@ -109,11 +109,10 @@ Bulk-buy is table stakes. By mid-run, individual buys take 30+ taps to feel mean
 Hire the first manager too early (minute 0) and the player never learns what's being automated. Hire it too late (minute 10+) and the player churns from click fatigue before the gift lands.
 
 **Kit enforcement.**
-- The FTUE's manager-hire step — `Hire a Manager. Put your phone down.` Triggered after ~3 minutes of manual play and ~2 generator purchases.
-- `src/idle/manager-cards/` — manager cost defaults to `1000 × generator_index`, calibrated so the first manager is affordable around the 3-minute mark with default cost curves.
-- FTUE copy is 6 words. Per the kit FTUE contract: max 15 words per step.
+- `src/idle/manager-cards/` — manager hire cost defaults scale with the generator tier, calibrated so the first manager is affordable around the 3-minute mark with the default cost curves.
+- The debug console's **Tune** and **Offline Sim** tabs let you confirm the timing against your own numbers before shipping.
 
-**Violation mode.** Move this beat and you move the entire session 1 funnel. The kit ships a `first_manager_hired` analytics event pre-wired (see [`docs/sdk-wiring.md`](sdk-wiring.md) § ANALYTICS) so creators can verify their tuning against the funnel.
+**Violation mode.** Move this beat and you move the entire session-1 funnel. The kit pre-wires a `first_manager_hired` analytics event (see [`docs/sdk-wiring.md`](sdk-wiring.md) § ANALYTICS) so you can verify your tuning against real player data.
 
 ---
 
@@ -126,8 +125,7 @@ Hire the first manager too early (minute 0) and the player never learns what's b
 > "Players who lose this moment never come back." — the single sharpest finding from the comp research. The first-prestige beat is where players either commit to the meta-loop or uninstall.
 
 **Kit enforcement.**
-- `src/idle/prestige/` declares `storyCardSlot` as a required config field. The validator throws at boot if `prestige: true` and the slot is empty.
-- Kit ships a default "Generic Mentor" character + body copy so the 60-minute clone-to-playable target is reachable without creators authoring their own cutscene immediately.
+- `PrestigeBar` takes a `storyCard` (character + title + body). The kit ships a default "Generic Mentor" card so prestige is never a bare numeric reset out of the box — you replace it with your own when you reskin (see [`reskin-guide.md`](reskin-guide.md)).
 - Subsequent prestige uses `ui/confirmation-dialog` only — no repeat cutscene. The story-card moment is one-time-only by design; repeating it would dilute the beat.
 - The `PrestigeCutscene` screen defines the layout; creators provide the asset + copy. Layout spec lives in `src/idle/prestige/README.md`.
 
@@ -154,7 +152,7 @@ Hire the first manager too early (minute 0) and the player never learns what's b
 - `src/services/notifications.ts` — schedules `offline_cap_full` notification at offline cap delay. Copy: `"Your factories are full!"` — **positive framing only**, never `"Your factories will overflow"` or `"You're losing earnings"`. Loss framing reads as nagging and damages trust.
 
 **Edge cases the kit handles.**
-- `last_session_end` is null → first launch or save corruption; skip modal, run FTUE.
+- `last_session_end` is null → first launch or save corruption; skip the welcome-back modal.
 - Elapsed < 60 seconds → background blip, skip modal entirely. Too short to feel like a return.
 - Elapsed > cap → show "Capped at maximum offline window" sub-copy so the player understands why the number isn't bigger.
 
@@ -177,7 +175,7 @@ Hire the first manager too early (minute 0) and the player never learns what's b
 - Edge case: if any sheet or modal is open when the timer fires, suppress the flyby until the next cycle. Prevents UI conflict and double-tap accidents.
 - Edge case: if the rewarded ad fails to load, silently grant the 1× reward and log the error. Never punish the player for the ad network's outage.
 
-**Violation mode.** Flybys that fire too often → harassment. Too rarely → no signal. Rewards that are too generous → players grind flybys instead of generators (anti-idle pattern). Rewards that are too stingy → why bother. Tune via the debug console's offline simulator (Phase 5).
+**Violation mode.** Flybys that fire too often → harassment. Too rarely → no signal. Rewards that are too generous → players grind flybys instead of generators (anti-idle pattern). Rewards that are too stingy → why bother. Tune via the debug console's Offline Sim tab.
 
 ---
 
@@ -214,12 +212,12 @@ Letter notation also creates the genre's signature *progression spectacle* — w
 **Kit defaults.**
 - Tiers: `K` (10³), `M` (10⁶), `B` (10⁹), `T` (10¹²), then double-letter `Aa` (10¹⁵), `Ab` (10¹⁸), `Ac` (10²¹), ... running through `Zz` — far beyond float64's ~10³⁰⁸ ceiling, so the letter scheme never runs out in practice.
 - Two-decimal precision below 10x of a tier (`14.23M`), one-decimal between 10x–100x (`142.3M`), no-decimal above (`14,200M` flips to `14.2B`).
-- The `juice/count-to` module animates currency credits over 1500ms — players *see* the velocity.
-- Optional ribbon visualizer (log-scale spiral or velocity ribbon) available in the debug console for tuning visual feedback at extreme magnitudes.
+- The `juice` count-up animation ticks currency credits up over ~1500ms — players *see* the velocity.
+- The debug console's **Numbers** tab renders the formatter across the full range so you can sanity-check the notation at extreme magnitudes.
 
 **Kit enforcement.**
-- `src/idle/big-number/` exposes `format(n: bigint | BigNumber): string`. All UI components route through it.
-- `src/dev/IdleDebugConsole.tsx` (Phase 5) — big-number plot tab visualizes the formatter's output across the full range so creators can sanity-check before shipping.
+- `src/idle/big-number/` exposes `formatBigNumber(n: number): string`. All UI components route through it.
+- The debug console's **Numbers** tab (`src/dev/IdleDebugConsole.tsx`) visualizes the formatter's output across the full range, so you can sanity-check before shipping.
 
 **Violation mode.** Scientific notation → cognitive load spike → players bounce. Custom numeric names ("septillion", "quintillion") → players don't speak that language; they speak `K/M/B/T`. The kit ships only the K/M/B/T/Aa/Ab system. Themed renaming is *not* recommended (`Bunches → Bushels → Barrels` reads as cute the first time and frustrating by session 10).
 
@@ -267,12 +265,11 @@ The Piggy Bank works because it's a *loss-aversion* mechanic: by the time it's f
 
 *Egg, Inc.* Contracts solve this by running events as a **parallel sandbox**: a separate farm, separate progression, no read/write into the main farm. The main loop is unaffected. The player can engage the event or ignore it; either choice is fine.
 
-**Kit enforcement (when events ship in v2).**
-- `src/idle/themed-event/` (deferred to v2) — module API takes only event-scoped state. There is no parameter for "read main-run currency" or "write main-run multiplier." The architecture enforces the rule.
-- Event currency converts at event end to a small main-run soft-currency bonus. Linkage is one-way and bounded.
-- Event window timing is creator-set, but the kit's `kit.config.ts` schema requires both `start` and `end` timestamps — no "always-on" events.
+**Kit enforcement.** The kit ships no themed-event module — and that's deliberate. If you add one, enforce the parallel sandbox *by API shape*: the event module should take only event-scoped state, with no parameter for reading main-run currency or writing the main-run multiplier. Make the rule impossible to break, not just discouraged.
 
-**v1 status.** Module scaffolded but flag default `false` in `kit.config.ts`. Creators who want events in v1 should defer to v2 or build with explicit awareness of the parallel-sandbox rule.
+**If you build events:**
+- Convert event currency to a small, bounded main-run soft-currency bonus at event end. Keep the linkage one-way.
+- Require explicit `start` and `end` timestamps — no "always-on" events that quietly become a permanent active-play tax.
 
 **Violation mode.** Cross-sandbox events (event progress feeds main run, or vice versa) → anti-idle pressure → genre churn. *Idle Frontier* is the case study. The 2.x star ratings on event seasons correlate.
 
@@ -305,12 +302,12 @@ Call these out in design reviews, plan reviews, and code review. Each maps to a 
 |---|---|---|
 | **Forced ads injected into UI navigation.** | The *AdCap 2026* cautionary tale. Lifetime 4.72★ collapsed to trailing-30d ~2.3★ in months. | `src/services/ads.ts` exports rewarded primitives only. No forced-ad function exists in the wrapper. |
 | **Four or more visible currencies.** | *Idle Frontier* 6-currency soup → "shady transaction practices" review cluster. Player loses the mental map of what does what. | `src/idle/currency/` is typed to three. `kit.config.ts` boot validator flags 4+. |
-| **Anti-idle events.** | Events that scale faster than passive accrual force active play. Breaks the genre promise. *Idle Frontier* event seasons rated 2.x stars. | Themed-event module (when shipped in v2) enforces parallel-sandbox architecture by API shape. |
+| **Anti-idle events.** | Events that scale faster than passive accrual force active play. Breaks the genre promise. *Idle Frontier* event seasons rated 2.x stars. | The kit ships no themed-event module; if you add one, enforce parallel-sandbox architecture by API shape (rule 11). |
 | **No first-prestige narrative beat.** | Pure numeric reset feels punitive. Player doesn't recommit to the meta-loop. D1-of-prestige retention collapses. | `src/idle/prestige/` declares `storyCardSlot` as required; throws at boot if empty. |
 | **Streak-penalty daily logins.** | Wrong audience. Long-tail passive players want patient ownership, not daily-active grinding. | `src/idle/daily-gift/` is streak-FREE by design. No streak state persisted. |
 | **Hidden currency conversion rates.** | Trust kills conversion more than price. *Idle Frontier* review cluster. | All IAP products display both Runbucks-amount and contents transparently. No converter rates obscured. |
 | **Auto-renewing two-tier subscription without clear differentiation.** | *Idle Frontier* VIP + Premium daily review cluster. Player confusion between tiers → low conversion. | Kit's subscription wiring uses the platform's four-tier hierarchy with explicit per-tier benefits documented. |
-| **Scientific notation in normal play.** | Cognitive load spike vs K/M/B/T notation. Players read numbers as velocity, not value. | `src/idle/big-number/` formatter uses K/M/B/T/Aa/Ab notation. Scientific only above quadrillion (rare in normal play). |
+| **Scientific notation in normal play.** | Cognitive load spike vs K/M/B/T notation. Players read numbers as velocity, not value. | `src/idle/big-number/` formatter uses K/M/B/T/Aa/Ab notation; the letter tiers run past float64's ceiling, so players never see scientific notation in normal play. |
 | **Loss framing in offline-cap notifications.** | "Your factories will overflow!" reads as nagging. "Your factories are full!" reads as a reward waiting. | Kit's notification copy is positive-framed; loss-framed copy is documented as a violation. |
 | **Stat-modifying collection items (gacha drift).** | Collection becomes resource pile → identity signal disappears → genre becomes gacha. | Manager cards grant automation (binary). Star ratings and outfits are cosmetic. No fusion or extraction mechanic. |
 | **Cross-sandbox event linkage.** | Event progress feeds main run (or vice versa) → anti-idle pressure on the main loop. | Themed-event module API takes only event-scoped state. Linkage to main run is one-way at event end. |
@@ -320,7 +317,7 @@ Call these out in design reviews, plan reviews, and code review. Each maps to a 
 
 ## Source citations
 
-Each rule traces to one or more of the three comp teardowns the kit's research pass was built on. When you apply a rule in a design review, plan, or code review, name the source so the reasoning is auditable. Format:
+Each rule traces to one or more of three landmark idle games. When you apply a rule — or argue for deviating from it — name the source so the reasoning is auditable. Format:
 
 > **Manager hire at minute ~3** — *AdVenture Capitalist*. The genius is putting the moment late enough that the player has earned manual-click friction; removing friction is then a *gift*, not a default.
 
@@ -343,7 +340,7 @@ Each rule traces to one or more of the three comp teardowns the kit's research p
 
 ### Provenance
 
-These rules were distilled from teardowns of the three comp games (each scored ≥ 7/10 on every rubric criterion in the research pass that produced the kit). The teardowns are not committed to this repo. If you need to extend a rule or audit a claim, the comp game's store page is the secondary source — but **this doc is the durable record of the canon.** Don't expect a separate spec doc to back it up; the reasoning lives here, in the rule bodies.
+These rules were distilled from close teardowns of three landmark idle games. The teardowns themselves aren't shipped with the kit; if you want to extend a rule or check a claim, the game's own store page and play experience are your reference. **This doc is the durable record of the canon** — the reasoning lives here, in the rule bodies.
 
 ---
 
@@ -351,7 +348,7 @@ These rules were distilled from teardowns of the three comp games (each scored �
 
 This doc is the canon and it's meant to grow. When you add a module or mechanic the twelve rules don't cover:
 
-1. Find the genre precedent — the comp-game analog, or run a fresh research pass if it's genuinely novel.
+1. Find the genre precedent — how a shipped idle game handles it, or research it fresh if it's genuinely novel.
 2. Add a section here in the same shape as the twelve rules: **the rule**, **why it exists**, **what enforces it in the kit**, **what breaks if you violate it**.
 3. If the mechanic is one a creator might reasonably want to turn off or swap, note the escape hatch (as rules 8 and 11 do).
 4. Add the antipattern row if the mechanic has a known failure mode.

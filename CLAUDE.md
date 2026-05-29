@@ -3,34 +3,18 @@
 
 # Claude Code — Idle Game Jam Kit
 
-Start by reading [`AGENTS.md`](AGENTS.md) for the project intro and doc index. This file holds Claude-specific overrides only.
+Start by reading [`AGENTS.md`](AGENTS.md) for the project intro, the doc index, and the conventions to keep intact. This file holds Claude-Code-specific notes only.
 
-## Browser tooling
+## Previewing the game
 
-**Do not use `mcp__Claude_Preview__*` tools in this project.** That includes the passive ones (`preview_start`, `preview_stop`, `preview_logs`, `preview_eval`, `preview_screenshot`).
+The game runs inside the Run.Game playground sandbox, which needs a Firebase OAuth sign-in popup (to `playground-venus-app.firebaseapp.com`). Sandboxed in-editor preview tools that block cross-origin popups — including Claude Code's `mcp__Claude_Preview__*` — let the page load but SDK-authenticated calls fail silently.
 
-Why: this project depends on the Run.Game playground sandbox, which requires a Firebase OAuth sign-in popup to `playground-venus-app.firebaseapp.com`. Claude Preview's iframe sandbox blocks that redirect, so SDK-authenticated calls fail silently. Running a Preview server alongside Matt's terminal `npm run dev` also creates port-collision and stale-cache cross-talk.
+To exercise the real game:
 
-Use instead:
+- Run `npm run dev` and open the printed URL in a normal browser where you're signed in to Run.Game.
+- For automated browser interaction, drive that signed-in browser (e.g. via the Chrome MCP tools), not an isolated preview iframe.
+- Don't run a second preview server alongside `npm run dev` — it causes port collisions and stale-cache cross-talk with the playground.
 
-- **Browser interaction** (clicks, screenshots, JS eval against the page): Chrome MCP tools (`mcp__Claude_in_Chrome__*`). Matt is already signed into the playground in that browser.
-- **Dev server:** Matt runs `npm run dev` in his own terminal. Don't start a Vite server. If a restart is needed (e.g. after `npm install`), tell him.
-- **Compile / type checks:** `tsc --noEmit` or read the source. Don't ask Vite for errors via the Preview log tool.
+## Type checking
 
-If a future task genuinely seems to need Preview, ask first.
-
-## Planning conventions
-
-Matt uses two modes (per his global `CLAUDE.md`):
-
-- **Collaborative (default):** brainstorm intent in-session, then plan together. Spec at `.agent-docs/planning/spec.md`, plan at `.agent-docs/planning/plan.md`. Use `superpowers:brainstorming` + `superpowers:writing-plans`.
-- **Autonomous:** triggered by "run autonomously" / "plan and build X" / "build X end to end" / "set and forget". Spawn the `autobots-harness` planning team to write the spec and plan without him, then execute.
-
-When in doubt, ask: "collaborative or autonomous?" Don't guess.
-
-## Working conventions
-
-- No emojis in output unless explicitly requested.
-- Worktree-based feature work by default (`/start`). Don't auto-push after committing. No Co-Authored-By trailers.
-- Be direct and opinionated. Always recommend an answer when asking a question.
-- One question per message during brainstorming. See Matt's `~/.claude/rules/brainstorming.md` (in his dotfiles) for the full grilling protocol.
+`npm run typecheck` (`tsc --noEmit`) is the fast correctness check. The production build (`tsc && vite build`) excludes test files, so a strict-mode violation in a test won't fail the build but will fail `npm test`. Prefer reading the source or running `typecheck` over asking a preview server for errors.
