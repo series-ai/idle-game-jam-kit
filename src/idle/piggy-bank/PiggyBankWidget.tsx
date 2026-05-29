@@ -15,6 +15,7 @@ import {
   BREAK_COST_RUNBUCKS,
 } from './piggy';
 import { tokens } from '../ui/tokens';
+import { isModuleEnabled } from '../../kit.config';
 
 export function PiggyBankWidget() {
   const amount = useGame((s) => s.piggyBank);
@@ -24,6 +25,8 @@ export function PiggyBankWidget() {
   const fillPct = Math.min(fillFraction(amount, capacity), 1) * 100;
   const breakable = canBreak(amount, capacity);
   const overflow = isOverflowing(amount, capacity);
+
+  if (!isModuleEnabled('piggyBank')) return null;
 
   return (
     <div

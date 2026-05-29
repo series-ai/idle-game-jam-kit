@@ -9,6 +9,7 @@
 import { useGame, useGameActions } from '../game/GameContext';
 import { formatBigNumber } from '../big-number/format';
 import { tokens } from '../ui/tokens';
+import { isModuleEnabled } from '../../kit.config';
 
 function stars(n: number): string {
   const count = Math.max(0, Math.min(5, Math.round(n)));
@@ -20,6 +21,8 @@ export function ManagerCardSheet() {
   const generators = useGame((s) => s.generators);
   const soft = useGame((s) => s.ledger.soft);
   const actions = useGameActions();
+
+  if (!isModuleEnabled('managerCards')) return null;
 
   return (
     <div
