@@ -8,5 +8,3 @@ dist-ssr/
 .idea/
 coverage/
 .rundot-docs
-.env
-.asset-bot/
