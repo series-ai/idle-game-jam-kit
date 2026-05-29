@@ -8,3 +8,7 @@ dist-ssr/
 .idea/
 coverage/
 .rundot-docs
+
+# Agent planning/review trails — internal "how the sausage is made".
+# This kit ships externally, so these never belong in the repo or a PR.
+.agent-docs/
