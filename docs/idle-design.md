@@ -63,7 +63,7 @@ Session length target: **90 seconds to 4 minutes**. Players run 5–15 sessions 
 | Currency | Default name | Purpose | Cap |
 |---|---|---|---|
 | Soft | Coins | Generator production output; primary spend on upgrades | Capped (Vault upgrades raise) |
-| Premium | Premium | Time skips, Multiplier Permit, Piggy Bank source | Uncapped |
+| Premium | Premium | Spent on shop goods (Time Skip, Multiplier Permit); bought with RunBucks via the converter + Piggy Bank | Uncapped |
 | Prestige | Prestige | Permanent multiplier substrate; spent passively | Uncapped, no sink in v1 |
 
 Creators rename them per theme (Cash / Eggs / Souls / Bricks / Heirlooms) but do not add a fourth.
@@ -230,7 +230,7 @@ Letter notation also creates the genre's signature *progression spectacle* — w
 **Rule.** Three monetization surfaces. All opt-in. No forced anything.
 
 1. **Rewarded ads only.** `src/services/ads.ts` exposes `presentRewardedAd(placement)` and **nothing else**. No `showInterstitialAd`, no `showBannerAd`, no forced-ad function exists.
-2. **Three IAP slots, transparent dollar pricing.** Coin Pack S (100 Runbucks), Piggy Bank Break (199 Runbucks), Multiplier Permit 24h (299 Runbucks). Calibrated to the *AdCap* canonical 99/499/999 structure, pared to 3 for jam scope.
+2. **Premium-priced shop goods + a RunBucks on-ramp.** RunBucks (the platform hard currency) buys premium; premium buys the goods. Two on-ramps: a flat 1:1 converter in the shop, and the Piggy Bank break at a 10× rate (10 premium per RunBuck). Shop goods — Time Skip 4h (150 premium) and Multiplier Permit 24h (299 premium) — spend the local premium ledger, no SDK round-trip.
 3. **Subscriptions piggyback on Rundot platform tiers** (CORE / PLUS / PRIME / ULTIMATE). Prices fetched at runtime via `RundotGameAPI.iap.getSubscriptions()`; never hardcoded.
 
 **Why — the AdCap 2026 cautionary tale.**
@@ -241,7 +241,7 @@ The lesson is unambiguous and the kit treats it as load-bearing: **no forced-ad 
 
 **The Piggy Bank is the conversion engine.**
 
-Piggy Bank: passive premium-currency accumulator. Every generator purchase deposits `+2` premium currency. Break for `199 Runbucks` at ≥ 40% fill. Player breaking their first piggy bank correlates with 2–4× lifetime value vs first-purchase-via-cold-shop.
+Piggy Bank: passive premium-currency accumulator. Every generator purchase deposits `+2` premium currency. Break for `ceil(premium / 10)` Runbucks at ≥ 40% fill — 10 premium per RunBuck, the 10× on-ramp vs the shop's flat 1:1 converter. Player breaking their first piggy bank correlates with 2–4× lifetime value vs first-purchase-via-cold-shop.
 
 The Piggy Bank works because it's a *loss-aversion* mechanic: by the time it's full, the player has already mentally claimed the premium currency inside. Buying the break is "claiming what's mine," not "spending money." This is the cleanest first-purchase converter pattern in the genre.
 

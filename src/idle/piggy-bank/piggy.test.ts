@@ -3,9 +3,10 @@ import {
   fillFraction,
   canBreak,
   isOverflowing,
+  breakCostRunbucks,
   DEFAULT_PIGGY_CAPACITY,
   DEFAULT_BREAK_THRESHOLD,
-  BREAK_COST_RUNBUCKS,
+  RUNBUCKS_PER_PREMIUM,
 } from './piggy';
 
 describe('fillFraction', () => {
@@ -43,10 +44,26 @@ describe('isOverflowing', () => {
   });
 });
 
+describe('breakCostRunbucks', () => {
+  it('charges 1 RunBuck per 10 accumulated premium', () => {
+    expect(breakCostRunbucks(200)).toBe(20); // break threshold
+    expect(breakCostRunbucks(500)).toBe(50); // full
+  });
+
+  it('rounds a partial 10 up so a break is never free', () => {
+    expect(breakCostRunbucks(201)).toBe(21);
+    expect(breakCostRunbucks(5)).toBe(1);
+  });
+
+  it('is zero for an empty bank', () => {
+    expect(breakCostRunbucks(0)).toBe(0);
+  });
+});
+
 describe('defaults', () => {
   it('match the documented Egg-Inc.-derived calibration', () => {
     expect(DEFAULT_PIGGY_CAPACITY).toBe(500);
     expect(DEFAULT_BREAK_THRESHOLD).toBe(0.4);
-    expect(BREAK_COST_RUNBUCKS).toBe(199);
+    expect(RUNBUCKS_PER_PREMIUM).toBe(10);
   });
 });

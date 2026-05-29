@@ -23,7 +23,7 @@ The kit pre-wires the core loop and ships ready-to-use wrappers for the rest. Ev
 | Lifecycles | `lifecycles.ts` | **Live** — pause / resume / save hooks |
 | Environment | `environment.ts` | **Live** — debug-console gate |
 | Analytics | `analytics.ts` | **Live** — service always on; events emit where a moment is wired |
-| Purchases (IAP) | `iap.ts` | **Live** — shop + the 3 products |
+| Purchases (IAP) | `iap.ts` | **Live** — shop: RunBucks→premium converter, piggy break, premium-priced goods |
 | Ads (rewarded) | `ads.ts` | **Live (partial)** — the offline 2× boost placement is wired; the other four are defined but not triggered |
 | Big numbers | `idle/big-number` · `bignumbers.ts` | **Live** (float64 formatter) · **Ready to wire** (SDK Decimal arithmetic) |
 | Leaderboard | `leaderboard.ts` | **Ready to wire** — submit / query helpers built; nothing calls them yet |
@@ -282,17 +282,16 @@ The kit makes the antipattern visible by *not shipping the wrapper*. If you have
 
 **Wraps:** [`RundotGameAPI.iap`](../.rundot-docs/rundot-developer-platform/api/PURCHASES.md).
 
-**Status: Live** — the shop screen and its three products run through this wrapper. The subscription helpers below are built and ready to wire if you add a subscription paywall.
+**Status: Live** — the shop screen runs through this wrapper. The subscription helpers below are built and ready to wire if you add a subscription paywall.
 
-**Three IAP slots wired by default.**
+**Two RunBucks transactions wired by default.** RunBucks buys premium; premium (the local ledger) buys the shop goods. Both RunBucks spends are dynamic-amount.
 
 | Product ID | Display name | Price (Runbucks) | Contents |
 |---|---|---|---|
-| `coin_pack_s` | Coin Pack S | 100 | 50,000 soft currency + 25 premium currency |
-| `piggy_bank_break` | Break Piggy Bank | 199 | Accumulated premium currency (variable, ~500 at full fill) |
-| `multiplier_permit` | Multiplier Permit (24h) | 299 | 24-hour 2× soft production multiplier |
+| `premium_convert` | Convert RunBucks → Premium | player-chosen | Premium currency, 1:1 |
+| `piggy_bank_break` | Break Piggy Bank | `ceil(premium / 10)` | Accumulated premium currency (10 premium per RunBuck) |
 
-Calibrated against the *AdCap* canonical 99/499/999 tier structure, pared to 3 for jam scope (see [`docs/idle-design.md`](idle-design.md) rule 10).
+Premium-priced shop goods — Time Skip (150 premium) and Multiplier Permit (299 premium) — are local ledger spends and never touch the SDK (see [`docs/idle-design.md`](idle-design.md) rule 10).
 
 **What's wired.**
 - `getRunbucksBalance()` wraps `iap.getHardCurrencyBalance()`.
@@ -305,7 +304,7 @@ Calibrated against the *AdCap* canonical 99/499/999 tier structure, pared to 3 f
 - Subscription purchase: `purchaseSubscription(tier, interval)` wraps `iap.purchaseSubscription(tier, interval)`. Intervals are **lowercase** per the SDK types: `'weekly' | 'monthly' | 'annual'`.
 
 **What's configurable.**
-- The 3 IAP product IDs and contents (creator can rename, retune contents, change Runbucks pricing — the platform's product definitions are authored separately and the kit's config maps them).
+- The premium-priced shop goods (`src/demo/content/iap.ts`): names, premium prices, contents, and grant handlers. The two RunBucks rates — converter (1:1) and piggy break (`RUNBUCKS_PER_PREMIUM`) — are constants creators can retune.
 - Per-tier subscription benefits (e.g. a CORE tier might grant 50 premium daily + no interstitials + a 6h offline cap).
 
 **Fail-loud rules.**
@@ -313,7 +312,7 @@ Calibrated against the *AdCap* canonical 99/499/999 tier structure, pared to 3 f
 - Subscription purchase reject → typed error. UI surfaces "Subscription failed" toast with retry.
 - `getRunbucksBalance` reject → throw `KitIapError`. The shop UI shows skeleton state and retries.
 
-**Transparent pricing rule.** UI must show both Runbucks amount *and* contents (e.g., "199 Runbucks → ~500 premium currency"). The wrapper doesn't enforce this — it's a UI contract — but it ships the data needed (`getCurrencyIcon` for the icon, product config for the contents).
+**Transparent pricing rule.** UI must show both price *and* contents — premium price + contents for goods, RunBucks cost for the converter/piggy break (e.g., "Break · 20" → ~200 premium). The wrapper doesn't enforce this — it's a UI contract — but it ships the data needed (`getCurrencyIcon` for the icon, product config for the contents).
 
 **Dev/prod differences.**
 - Per [`PURCHASES.md`](../.rundot-docs/rundot-developer-platform/api/PURCHASES.md): the SDK handles the platform billing flow. Dev sandbox grants Runbucks for testing.

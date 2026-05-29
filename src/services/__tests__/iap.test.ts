@@ -35,29 +35,29 @@ describe('purchaseProduct', () => {
   it('returns success with the refetched balance', async () => {
     RundotGameAPI.iap.spendCurrency.mockResolvedValueOnce({ success: true });
     RundotGameAPI.iap.getHardCurrencyBalance.mockResolvedValueOnce(800);
-    const result = await purchaseProduct('coin_pack_s', 100);
+    const result = await purchaseProduct('premium_convert', 100);
     expect(result.outcome).toBe('success');
     expect(result.newBalance).toBe(800);
   });
 
   it('classifies a user-cancelled spend', async () => {
     RundotGameAPI.iap.spendCurrency.mockResolvedValueOnce({ success: false, error: 'USER_CANCELLED' });
-    expect((await purchaseProduct('coin_pack_s', 100)).outcome).toBe('user_cancelled');
+    expect((await purchaseProduct('premium_convert', 100)).outcome).toBe('user_cancelled');
   });
 
   it('classifies insufficient funds', async () => {
     RundotGameAPI.iap.spendCurrency.mockResolvedValueOnce({ success: false, error: 'INSUFFICIENT_FUNDS' });
-    expect((await purchaseProduct('coin_pack_s', 100)).outcome).toBe('insufficient_funds');
+    expect((await purchaseProduct('premium_convert', 100)).outcome).toBe('insufficient_funds');
   });
 
   it('classifies a network error', async () => {
     RundotGameAPI.iap.spendCurrency.mockResolvedValueOnce({ success: false, error: 'NETWORK_ERROR' });
-    expect((await purchaseProduct('coin_pack_s', 100)).outcome).toBe('network_error');
+    expect((await purchaseProduct('premium_convert', 100)).outcome).toBe('network_error');
   });
 
   it('throws KitIapError on an unexpected transport reject', async () => {
     RundotGameAPI.iap.spendCurrency.mockRejectedValueOnce(new Error('bridge'));
-    await expect(purchaseProduct('coin_pack_s', 100)).rejects.toBeInstanceOf(KitIapError);
+    await expect(purchaseProduct('premium_convert', 100)).rejects.toBeInstanceOf(KitIapError);
   });
 });
 

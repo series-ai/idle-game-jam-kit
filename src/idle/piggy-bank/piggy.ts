@@ -13,8 +13,21 @@
 export const DEFAULT_PIGGY_CAPACITY = 500;
 /** Fraction of capacity required before breaking is allowed. */
 export const DEFAULT_BREAK_THRESHOLD = 0.4;
-/** Runbucks cost to break the bank (impulse tier). */
-export const BREAK_COST_RUNBUCKS = 199;
+/**
+ * Premium released per RunBuck spent breaking the bank. The piggy is the 10x
+ * on-ramp: 10 premium per RunBuck, vs the shop converter's flat 1:1. Loss
+ * aversion does the selling (docs/idle-design.md rule 10).
+ */
+export const RUNBUCKS_PER_PREMIUM = 10;
+
+/**
+ * RunBucks cost to break a bank holding `amount` premium. Scales with the
+ * accumulated amount at {@link RUNBUCKS_PER_PREMIUM} and rounds up so a break is
+ * never free.
+ */
+export function breakCostRunbucks(amount: number): number {
+  return Math.ceil(amount / RUNBUCKS_PER_PREMIUM);
+}
 
 /** Fill ratio. Can exceed 1 — deposits continue past capacity (overflow pressure). */
 export function fillFraction(amount: number, capacity: number): number {

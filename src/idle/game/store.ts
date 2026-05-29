@@ -50,6 +50,14 @@ export interface GameActions {
   collectGenerator(id: string): number;
   tick(deltaSeconds: number): void;
   prestige(): { earned: number } | null;
+  /** Spend premium on a shop good. Returns false (unchanged) if unaffordable. */
+  spendPremium(amount: number): boolean;
+  /**
+   * Grant `seconds` of automated production as soft currency (a purchased time
+   * skip). Mirrors offline accrual: only automated generators count. Returns the
+   * amount credited (after the soft cap).
+   */
+  timeSkip(seconds: number): number;
   breakPiggyBank(): number;
   claimDailyGift(nowMs: number, rewards: readonly DailyReward[]): DailyReward | null;
   applyOfflineGain(amount: number): void;
@@ -237,6 +245,36 @@ export function createGameStore(
           // piggyBank, lastDailyGiftDay, lastSessionEnd preserved
         });
         return { earned };
+      },
+
+      spendPremium(amount) {
+        if (amount <= 0) return false;
+        const spend = spendCurrency(get().ledger, 'premium', amount);
+        if (!spend.success) return false;
+        set({ ledger: spend.ledger });
+        return true;
+      },
+
+      timeSkip(seconds) {
+        if (seconds <= 0) return 0;
+        const state = get();
+        const multiplier = prestigeMultiplier(
+          state.ledger.prestige,
+          state.tuning.prestigeMultiplierPerPoint,
+        );
+
+        let ratePerSecond = 0;
+        for (const def of state.defs) {
+          const gen = state.generators[def.id];
+          if (!gen || gen.level <= 0 || !gen.automated) continue;
+          ratePerSecond += productionPerSecond(def.baseRate, gen.level) * multiplier;
+        }
+
+        const gain = ratePerSecond * seconds;
+        if (gain <= 0) return 0;
+        const { ledger, credited } = creditSoft(state.ledger, gain);
+        set({ ledger, lifetimeSoftEarned: state.lifetimeSoftEarned + credited });
+        return credited;
       },
 
       breakPiggyBank() {
