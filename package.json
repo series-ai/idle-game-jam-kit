@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "description": "Starter kit for Run.Game Studio creators to ship a playable idle game in a weekend game-jam timebox. Ships with pre-wired Rundot SDK defaults, idle-genre runtime systems, creator tools, and an opinionated playbook for idle-game design.",
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "vite",
     "_build": "tsc && vite build",

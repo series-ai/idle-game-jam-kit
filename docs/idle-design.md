@@ -247,7 +247,7 @@ The Piggy Bank works because it's a *loss-aversion* mechanic: by the time it's f
 
 **Kit enforcement.**
 - `src/services/ads.ts` — single function exported. Period.
-- `src/services/iap.ts` — three slots, transparent both gem-amount and dollar-amount displayed.
+- `src/services/iap.ts` — two premium-priced goods plus two RunBucks on-ramps (1:1 converter + Piggy Bank break); price and contents shown transparently.
 - `src/idle/piggy-bank/` — accumulator, capacity, deposit triggers, IAP integration.
 - Subscription tiers map per-tier benefits (offline cap multiplier, daily reward, exclusive cosmetics). Full wiring contract in [`docs/sdk-wiring.md`](sdk-wiring.md) § PURCHASES.
 

@@ -16,7 +16,8 @@ cd my-idle-game
 # 2. Install. The SDK's postinstall regenerates the local SDK docs.
 npm install
 
-# 3. Create a Rundot game for your project (pick a working title; rename later).
+# 3. REQUIRED: create your Rundot game. The kit ships no game ID, so this
+#    writes yours into game.config.prod.json. Run it before `npm run dev`.
 rundot init
 
 # 4. Boot the dev sandbox.
