@@ -10,6 +10,7 @@
 import { formatBigNumber } from '../big-number/format';
 import { formatDuration } from './duration';
 import { tokens } from '../ui/tokens';
+import { isModuleEnabled } from '../../kit.config';
 
 export interface WelcomeBackModalProps {
   gain: number;
@@ -28,6 +29,8 @@ export function WelcomeBackModal({
   onCollect,
   onWatchAd,
 }: WelcomeBackModalProps) {
+  if (!isModuleEnabled('offlineProgress')) return null;
+
   return (
     <div
       role="dialog"

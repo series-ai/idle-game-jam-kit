@@ -16,6 +16,7 @@ import {
   type DailyReward,
 } from './calendar';
 import { tokens } from '../ui/tokens';
+import { isModuleEnabled } from '../../kit.config';
 
 export interface DailyGiftSheetProps {
   now: number;
@@ -34,6 +35,8 @@ export function DailyGiftSheet({
   const today = dayIndexUtc(now);
   const todaySlot = ((today % rewards.length) + rewards.length) % rewards.length;
   const claimable = canClaimDailyGift(lastDay, today);
+
+  if (!isModuleEnabled('dailyGift')) return null;
 
   return (
     <div
