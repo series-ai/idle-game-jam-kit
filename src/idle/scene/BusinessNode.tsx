@@ -57,7 +57,7 @@ export function BusinessNode({ def, onSelect }: { def: GeneratorDef; onSelect: (
         left: `${pos.x * 100}%`,
         top: `${pos.y * 100}%`,
         transform: 'translate(-50%, -50%)',
-        width: 104,
+        width: 150,
       }}
     >
       {/* floating earnings */}
@@ -91,9 +91,9 @@ export function BusinessNode({ def, onSelect }: { def: GeneratorDef; onSelect: (
       >
         {/* roof accent */}
         <div style={{ width: '100%', height: 5, borderRadius: 999, background: c.locked ? tokens.colorTextDim : tokens.colorSoft }} />
-        <BuildingArt def={def} size={56} />
-        <span style={{ fontSize: 11, color: tokens.colorText, fontWeight: 600, textAlign: 'center', lineHeight: 1.1 }}>{def.name}</span>
-        <span style={{ fontSize: 10, color: tokens.colorTextDim }}>
+        <BuildingArt def={def} size={104} />
+        <span style={{ fontSize: 13, color: tokens.colorText, fontWeight: 600, textAlign: 'center', lineHeight: 1.1 }}>{def.name}</span>
+        <span style={{ fontSize: 11, color: tokens.colorTextDim }}>
           {c.locked ? 'Build' : `Lv. ${c.level}`}
         </span>
       </button>

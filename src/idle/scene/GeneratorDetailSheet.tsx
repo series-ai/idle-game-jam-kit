@@ -28,10 +28,13 @@ export function GeneratorDetailSheet({ def, onClose }: { def: GeneratorDef; onCl
       <div
         style={{
           position: 'relative',
+          width: '100%',
+          maxWidth: 380,
+          margin: '0 auto',
           display: 'flex',
           flexDirection: 'column',
-          gap: 10,
-          padding: tokens.gap,
+          gap: 14,
+          padding: '20px 18px',
           background: tokens.colorSurface,
           borderTopLeftRadius: tokens.radius,
           borderTopRightRadius: tokens.radius,
@@ -39,7 +42,7 @@ export function GeneratorDetailSheet({ def, onClose }: { def: GeneratorDef; onCl
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <BuildingArt def={def} size={40} />
+          <BuildingArt def={def} size={56} />
           <div style={{ flex: 1 }}>
             <strong style={{ fontSize: 18 }}>{def.name}</strong>
             <div style={{ color: tokens.colorTextDim, fontSize: 13 }}>
