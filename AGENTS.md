@@ -9,7 +9,7 @@ You're helping a creator build an idle game on the **Idle Game Jam Kit**, a Run.
 
 1. **[`README.md`](README.md)** — what the kit is, the three build paths (reskin / primitives / toggle), and what to expect from v1.
 2. **[`docs/idle-design.md`](docs/idle-design.md)** — the genre playbook. Twelve rules and twelve antipatterns. **Read this before designing or changing any idle mechanic**, currency, prestige loop, or monetization flow. It's the tiebreaker when deciding whether to deviate from a default.
-3. **[`docs/sdk-wiring.md`](docs/sdk-wiring.md)** — what each Rundot SDK surface wrapper does, what's configurable, and where to extend.
+3. **[`docs/sdk-wiring.md`](docs/sdk-wiring.md)** — what each Rundot SDK surface wrapper does, what's configurable, and where to extend. Start with its "Wiring status at a glance" table: it marks each surface **Live** (wired into the demo), **Ready to wire** (wrapper built, no caller yet — the recommended surfaces to expand into), or **Extension point** (no wrapper). Don't assume a surface is invoked just because a wrapper exists — check the table.
 4. **[`docs/toggling-modules.md`](docs/toggling-modules.md)** — the feature-flag pattern. Every idle module respects its flag in `src/kit.config.ts`.
 5. **[`docs/reskin-guide.md`](docs/reskin-guide.md)** / **[`docs/primitives-guide.md`](docs/primitives-guide.md)** — the two ways to build on the kit.
 6. **[`src/idle/README.md`](src/idle/README.md)** — module-by-module implementation index.

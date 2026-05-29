@@ -1,3 +1,8 @@
+// Importing kit.config runs validateKitConfig() at boot. A bad module-flag
+// combination throws a named KitConfigError here — before any UI mounts —
+// rather than failing only in the test suite. Kept first so it runs before
+// anything else initializes. See docs/toggling-modules.md.
+import './kit.config';
 import { StrictMode } from 'react';
 import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';

@@ -10,6 +10,7 @@ import { canPrestige } from '../prestige/formulas';
 import { formatBigNumber } from '../big-number/format';
 import { suggestActions, type ActionSlot } from './ribbon';
 import { tokens } from '../ui/tokens';
+import { isModuleEnabled } from '../../kit.config';
 
 export function ActionRibbon({ onPrestige }: { onPrestige?: () => void }) {
   const defs = useGame((s) => s.defs);
@@ -31,6 +32,8 @@ export function ActionRibbon({ onPrestige }: { onPrestige?: () => void }) {
     else if (slot.kind === 'hire' && slot.generatorId) actions.hireManager(slot.generatorId);
     else if (slot.kind === 'prestige') onPrestige?.();
   };
+
+  if (!isModuleEnabled('actionRibbon')) return null;
 
   return (
     <div style={{ display: 'flex', gap: 6 }}>

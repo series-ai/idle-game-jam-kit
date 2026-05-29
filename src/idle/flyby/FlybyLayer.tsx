@@ -13,6 +13,7 @@ import { productionPerSecond } from '../economy/curves';
 import { prestigeMultiplier } from '../prestige/formulas';
 import { flybyReward } from './flyby';
 import { FlybyTarget } from './FlybyTarget';
+import { isModuleEnabled } from '../../kit.config';
 
 export interface FlybyLayerProps {
   adReady?: boolean;
@@ -36,7 +37,7 @@ export function FlybyLayer({
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    if (suppressed) return;
+    if (suppressed || !isModuleEnabled('flyby')) return;
     let lifeTimer: ReturnType<typeof setTimeout>;
     const span = maxDelayMs - minDelayMs;
     // Vary the delay without Math.random dependence at module scope: jitter by clock.
@@ -52,7 +53,7 @@ export function FlybyLayer({
     };
   }, [visible, suppressed, minDelayMs, maxDelayMs, lifespanMs]);
 
-  if (!visible || suppressed) return null;
+  if (!isModuleEnabled('flyby') || !visible || suppressed) return null;
 
   const multiplier = prestigeMultiplier(prestige);
   const bestRate = defs.reduce((best, def) => {

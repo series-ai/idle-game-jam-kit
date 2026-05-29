@@ -10,6 +10,7 @@ import { useGame, useGameActions } from '../game/GameContext';
 import { canPrestige, prestigeCurrencyEarned, prestigeMultiplier } from './formulas';
 import { PrestigeCutscene, DEFAULT_STORY_CARD, type StoryCard } from './PrestigeCutscene';
 import { tokens } from '../ui/tokens';
+import { isModuleEnabled } from '../../kit.config';
 
 export function PrestigeBar({ storyCard = DEFAULT_STORY_CARD }: { storyCard?: StoryCard }) {
   const prestigeCurrency = useGame((s) => s.ledger.prestige);
@@ -22,6 +23,8 @@ export function PrestigeBar({ storyCard = DEFAULT_STORY_CARD }: { storyCard?: St
   const multiplier = prestigeMultiplier(prestigeCurrency, tuning.prestigeMultiplierPerPoint);
   const earned = prestigeCurrencyEarned(lifetime, tuning.prestigeDivisor);
   const eligible = canPrestige(lifetime, 1, tuning.prestigeDivisor);
+
+  if (!isModuleEnabled('prestige')) return null;
 
   return (
     <div

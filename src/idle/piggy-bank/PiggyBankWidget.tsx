@@ -18,6 +18,7 @@ import {
   breakCostRunbucks,
 } from './piggy';
 import { tokens } from '../ui/tokens';
+import { isModuleEnabled } from '../../kit.config';
 
 export function PiggyBankWidget() {
   const amount = useGame((s) => s.piggyBank);
@@ -46,6 +47,8 @@ export function PiggyBankWidget() {
       setStatus('Store unavailable in this environment.');
     }
   };
+
+  if (!isModuleEnabled('piggyBank')) return null;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>

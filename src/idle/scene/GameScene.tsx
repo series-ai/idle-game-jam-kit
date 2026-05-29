@@ -24,6 +24,11 @@ export function GameScene() {
   const defs = useGame((s) => s.defs);
   const [selected, setSelected] = useState<GeneratorDef | null>(null);
 
+  // The scene scrolls vertically: buildings sit on a canvas taller than the
+  // viewport so the larger icons have room to breathe. Scales with the number
+  // of businesses, so a creator adding tiers gets proportional spacing.
+  const sceneHeight = Math.max(640, defs.length * 160);
+
   return (
     <div
       style={{
@@ -40,21 +45,29 @@ export function GameScene() {
       <ActionRibbon onPrestige={() => undefined} />
       <PrestigeBar />
 
-      {/* The map */}
+      {/* The map — scrolls vertically; buildings are placed on a tall canvas */}
       <div
         style={{
-          position: 'relative',
           flex: 1,
           minHeight: 0,
           borderRadius: tokens.radius,
-          overflow: 'hidden',
-          background: `linear-gradient(180deg, ${tokens.colorSceneSky} 0%, ${tokens.colorSceneGround} 100%)`,
+          overflowY: 'auto',
+          overflowX: 'hidden',
         }}
       >
-        <FlybyLayer />
-        {defs.map((def) => (
-          <BusinessNode key={def.id} def={def} onSelect={setSelected} />
-        ))}
+        <div
+          style={{
+            position: 'relative',
+            width: '100%',
+            height: sceneHeight,
+            background: `linear-gradient(180deg, ${tokens.colorSceneSky} 0%, ${tokens.colorSceneGround} 100%)`,
+          }}
+        >
+          <FlybyLayer />
+          {defs.map((def) => (
+            <BusinessNode key={def.id} def={def} onSelect={setSelected} />
+          ))}
+        </div>
       </div>
 
       <PiggyBankWidget />

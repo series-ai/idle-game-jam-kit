@@ -16,6 +16,8 @@ import { GameScene } from '../idle/scene/GameScene';
 import { WelcomeBackModal } from '../idle/offline-progress/WelcomeBackModal';
 import { isRewardedAdReady, presentRewardedAd } from '../services/ads';
 import { tokens } from '../idle/ui/tokens';
+import { isModuleEnabled } from '../kit.config';
+import type { ModuleId } from '../lib/kit-runtime';
 import { ShopScreen } from './screens/ShopScreen';
 import { PrestigeScreen } from './screens/PrestigeScreen';
 import { ProfileScreen } from './screens/ProfileScreen';
@@ -24,12 +26,29 @@ import '../idle/ui/kit.css';
 import './theme/slowPour.css';
 
 type TabId = 'play' | 'shop' | 'prestige' | 'profile';
-const TABS: { id: TabId; label: string; icon: string }[] = [
+
+/** A nav tab. `module`, when set, gates the tab on that module's flag. */
+export interface DemoTab {
+  id: TabId;
+  label: string;
+  icon: string;
+  module?: ModuleId;
+}
+
+export const TABS: DemoTab[] = [
   { id: 'play', label: 'Play', icon: '☕' },
   { id: 'shop', label: 'Shop', icon: '🛒' },
-  { id: 'prestige', label: 'Prestige', icon: '✨' },
+  { id: 'prestige', label: 'Prestige', icon: '✨', module: 'prestige' },
   { id: 'profile', label: 'Profile', icon: '👤' },
 ];
+
+/**
+ * The tabs to show in the nav: every tab whose owning module (if any) is
+ * enabled. A disabled module's tab is dropped so it can't lead to a dead screen.
+ */
+export function visibleTabs(tabs: DemoTab[], isEnabled: (id: ModuleId) => boolean): DemoTab[] {
+  return tabs.filter((t) => !t.module || isEnabled(t.module));
+}
 
 export function DemoApp() {
   const storeRef = useRef<GameStoreApi | null>(null);
@@ -68,7 +87,7 @@ export function DemoApp() {
         </div>
 
         <nav style={{ display: 'flex', background: tokens.colorSurface, borderTop: `1px solid ${tokens.colorSurfaceAlt}` }}>
-          {TABS.map((t) => (
+          {visibleTabs(TABS, isModuleEnabled).map((t) => (
             <button
               key={t.id}
               onClick={() => setTab(t.id)}

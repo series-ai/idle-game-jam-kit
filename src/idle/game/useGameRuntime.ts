@@ -27,6 +27,7 @@ import {
 import { productionPerSecond } from '../economy/curves';
 import { prestigeMultiplier } from '../prestige/formulas';
 import { toSaveData, fromSaveData } from './persistence';
+import { isModuleEnabled } from '../../kit.config';
 import type { GameStoreApi } from './store';
 
 export interface GameRuntime {
@@ -48,29 +49,36 @@ export function useGameRuntime(store: GameStoreApi): GameRuntime {
     (async () => {
       try {
         const [save, now] = await Promise.all([loadSave(), getServerNow()]);
+        if (cancelled) return;
         const restored = fromSaveData(save.data, save.savedAt);
         store.setState(restored);
 
-        const state = store.getState();
-        const multiplier = prestigeMultiplier(state.ledger.prestige, state.tuning.prestigeMultiplierPerPoint);
-        const rates = state.defs
-          .map((d) => {
-            const g = state.generators[d.id];
-            if (!g || !g.automated) return 0;
-            return productionPerSecond(d.baseRate, g.level) * multiplier;
-          })
-          .filter((r) => r > 0);
+        // Offline accrual is an offlineProgress-module behavior: when the module
+        // is off we compute no result (no welcome-back modal) and emit none of
+        // its analytics. The cold-start beacon below is a general session event,
+        // not offline-owned, so it fires regardless of the flag.
+        if (isModuleEnabled('offlineProgress')) {
+          const state = store.getState();
+          const multiplier = prestigeMultiplier(state.ledger.prestige, state.tuning.prestigeMultiplierPerPoint);
+          const rates = state.defs
+            .map((d) => {
+              const g = state.generators[d.id];
+              if (!g || !g.automated) return 0;
+              return productionPerSecond(d.baseRate, g.level) * multiplier;
+            })
+            .filter((r) => r > 0);
 
-        const result = calculateOfflineProgress({
-          lastSessionEnd: restored.lastSessionEnd ?? null,
-          now,
-          capSeconds: state.tuning.offlineCapSeconds,
-          ratesPerSecond: rates,
-        });
+          const result = calculateOfflineProgress({
+            lastSessionEnd: restored.lastSessionEnd ?? null,
+            now,
+            capSeconds: state.tuning.offlineCapSeconds,
+            ratesPerSecond: rates,
+          });
 
-        if (cancelled) return;
-        if (result.shouldShowModal) setOffline(result);
-        if (result.wasCapped) track('offline_cap_overflow', { overflow_seconds: result.elapsedSeconds - result.cappedSeconds });
+          if (result.shouldShowModal) setOffline(result);
+          if (result.wasCapped) track('offline_cap_overflow', { overflow_seconds: result.elapsedSeconds - result.cappedSeconds });
+        }
+
         track('game_opened', { entry_point: 'cold_start' });
         setReady(true);
       } catch (err) {

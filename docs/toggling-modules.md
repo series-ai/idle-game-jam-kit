@@ -22,19 +22,21 @@ export const kitConfig = {
 } as const;
 ```
 
-`isModuleEnabled(id)` is exported alongside it so your UI can read a flag:
+The validator runs at boot: `src/main.tsx` imports `kit.config`, so an impossible combination throws a `KitConfigError` before any UI mounts — not only in the test suite.
+
+Every toggleable module reads its own flag through `isModuleEnabled(id)` and renders nothing when it's off. The same reader is exported for your own UI:
 
 ```typescript
 import { isModuleEnabled } from './kit.config';
 
-if (isModuleEnabled('piggyBank')) { /* render the widget */ }
+if (isModuleEnabled('piggyBank')) { /* render your widget */ }
 ```
 
 ---
 
 ## How to turn a module off
 
-The flags declare *intent*. You make a module actually disappear one of two ways.
+Each toggleable module reads its own flag and self-disables, so flipping a flag is enough to hide it. There are two ways to turn one off, depending on whether you might want it back.
 
 ### Delete it (reliable, shrinks your bundle)
 
@@ -45,19 +47,20 @@ The flags declare *intent*. You make a module actually disappear one of two ways
 
 Best for: "I will never use this and want it gone."
 
-### Gate it on the flag (keep the code, hide the feature)
+### Flip the flag (keep the code, hide the feature)
 
-Wrap the module's UI in your layout with `isModuleEnabled`:
+Set the flag to `false`:
 
-```tsx
-{isModuleEnabled('piggyBank') && <PiggyBankWidget />}
+```typescript
+// src/kit.config.ts
+piggyBank: false,
 ```
 
-Set `piggyBank: false` and the widget stops rendering; flip it back to restore it. The module file stays in the bundle.
+The module's UI stops rendering immediately — no wrapping, no other edits, because the kit's modules self-gate on their flag. Flip it back to restore it. The module file stays in the bundle, and because the gate lives inside the component it holds wherever you mount that component, so it survives a reskin.
+
+The toggleable modules are `piggyBank`, `dailyGift`, `managerCards`, `flyby`, `actionRibbon`, `prestige`, and `offlineProgress` (disabling the last also skips offline accrual and its `offline_cap_overflow` analytics). `currency` and `bigNumber` are the core loop and have no off switch. `decisionWindow` is logic-only: the kit ships a `decisionWindowOpen()` helper (`src/idle/decision-window/decision.ts`) but no UI, so its flag gates a feature you build yourself. For your *own* components, gate them the way the kit does: `{isModuleEnabled('piggyBank') && <MyWidget />}`.
 
 Best for: "I want this off for now but might turn it back on."
-
-> **Wiring note.** The kit ships the flags and the reader, but the demo renders a fixed set of panels — it does not yet gate each panel on its flag for you. When you reskin, gate the panels you want toggleable (as above). Likewise, importing `src/kit.config.ts` runs the validator; import it once from your app entry (`src/main.tsx` or `src/App.tsx`) if you want the dependency check to fail loud at boot rather than only in the test suite.
 
 ---
 
