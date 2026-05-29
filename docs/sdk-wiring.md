@@ -1,10 +1,37 @@
 # Rundot SDK Wiring
 
-Opinionated default contract for each Rundot SDK surface the kit pre-wires.
+Opinionated default contract for each Rundot SDK surface the kit touches — which are wired into the demo, which are pre-built wrappers you can drop in, and which are extension points you'd add yourself.
 
 **Audience:** anyone building idle modules on top of this kit. It tells you which SDK surfaces are pre-wired, what defaults the wrappers ship, what's configurable, and where the kit's stance differs from a naive SDK call.
 
 **Source of truth for the SDK API itself:** [`.rundot-docs/rundot-developer-platform/api/`](../.rundot-docs/rundot-developer-platform/api/). The docs are regenerated on `npm install`; treat them as canonical when there's a mismatch between this file and the SDK.
+
+---
+
+## Wiring status at a glance
+
+The kit pre-wires the core loop and ships ready-to-use wrappers for the rest. Every surface is in one of three states:
+
+- **Live** — wired into the demo and exercised by the core loop. Works out of the box.
+- **Ready to wire** — the wrapper is built and SDK-ready, but the demo doesn't call it. Add the trigger (usually one call site) to switch it on. These are the recommended surfaces for expanding your build.
+- **Extension point** — no wrapper yet; add one (see [Adding a new SDK surface](#adding-a-new-sdk-surface)) to use it.
+
+| Surface | Service | Status |
+|---|---|---|
+| Storage | `storage.ts` | **Live** — save / load |
+| Time | `time.ts` | **Live** — server-time anchor |
+| Lifecycles | `lifecycles.ts` | **Live** — pause / resume / save hooks |
+| Environment | `environment.ts` | **Live** — debug-console gate |
+| Analytics | `analytics.ts` | **Live** — service always on; events emit where a moment is wired |
+| Purchases (IAP) | `iap.ts` | **Live** — shop + the 3 products |
+| Ads (rewarded) | `ads.ts` | **Live (partial)** — the offline 2× boost placement is wired; the other four are defined but not triggered |
+| Big numbers | `idle/big-number` · `bignumbers.ts` | **Live** (float64 formatter) · **Ready to wire** (SDK Decimal arithmetic) |
+| Leaderboard | `leaderboard.ts` | **Ready to wire** — submit / query helpers built; nothing calls them yet |
+| Notifications | `notifications.ts` | **Ready to wire** — trigger templates built; the demo schedules none |
+| Sharing | `sharing.ts` | **Ready to wire** — payload / metadata built; no CTA invokes it yet |
+| Server-authoritative economy | — | **Extension point** — no `simulation.ts`; v1 is client-side (see ECONOMY STATE) |
+
+If you're expanding the kit, the **Ready to wire** rows are the low-effort wins: the hard part — the SDK contract, error handling, and types — is already done. You just decide when to call it.
 
 ---
 
@@ -72,6 +99,8 @@ Every per-surface wrapper exports the SDK API surface as **typed functions on th
 
 **Wraps:** [`RundotGameAPI.appStorage`](../.rundot-docs/rundot-developer-platform/api/STORAGE.md) for local-first save state.
 
+**Status: Live** — the game saves and loads through this wrapper (`src/idle/game/useGameRuntime.ts`).
+
 **What's wired.**
 - One canonical save key: `kit_save_v1`. Single-blob save state. Schema version embedded in the key suffix so migrations can run.
 - Save cadence: every **30 seconds** during active play, plus on every `lifecycles.onPause` / `onSleep` / `onQuit` (rule 6 in `lifecycles` section below).
@@ -98,6 +127,8 @@ Every per-surface wrapper exports the SDK API surface as **typed functions on th
 
 ### ECONOMY STATE — client-authoritative in v1
 
+**Status: Extension point** — no `simulation.ts` ships; the steps below are how you'd add it.
+
 **Not wrapped.** The kit does **not** ship a `simulation.ts` service. In v1, all economy state — soft / premium / prestige currency, generator levels, prestige count — lives in the client-side game store (`src/idle/game/store.ts`) and is persisted through `src/services/storage.ts`. Production accrues client-side: a `requestAnimationFrame` tick while the game is open, and timestamp math (against server time — see TIME below) while it's away.
 
 **What that means for you.** This is the right default for a jam: no server round-trips, instant buys, simple to reason about. The trade-off is that progression is editable by a determined player who tampers with the local save. For fun-or-vibes voting that's fine; for a competition with real stakes it isn't.
@@ -115,6 +146,8 @@ Local-only prestige currency is trivially exploitable (rewrite the save, claim a
 ### TIME — `src/services/time.ts`
 
 **Wraps:** [`RundotGameAPI.time`](../.rundot-docs/rundot-developer-platform/api/TIME.md).
+
+**Status: Live** — used by offline accrual, the daily gift, and the lifecycle save path.
 
 **What's wired.**
 - Single canonical "now" source: `getServerNow(): Promise<number>` — calls `RundotGameAPI.requestTimeAsync()` and returns `serverTime` as a Unix-ms timestamp. (The installed SDK `.d.ts` surfaces the time method **flat on the root object**, not under a `.time` namespace as the platform docs show — verified against the real types.)
@@ -138,7 +171,9 @@ Local-only prestige currency is trivially exploitable (rewrite the save, claim a
 
 **Wraps:** [`RundotGameAPI.numbers`](../.rundot-docs/rundot-developer-platform/api/BIGNUMBERS.md). Note the split — arithmetic lives in the service wrapper; the *presentation formatter* (K/M/B/T/Aa/Ab) lives in the idle module because it's a design call, not a wiring call.
 
-**What's wired (service side).**
+**Status: Live** for the presentation formatter (`src/idle/big-number/`) — every UI number routes through it. **Ready to wire** for the SDK arithmetic wrapper (`bignumbers.ts`): v1 does its economy math in float64 directly, so the wrapper isn't called by default. Switch to it if you need arbitrary-precision Decimal math (extreme-scale or very long-running games).
+
+**What the SDK arithmetic wrapper provides (drop-in).**
 - `normalize(value: string | number): Decimal` — wraps `numbers.normalize`. Used to inflate stored strings back to Decimal.
 - `format(value: Decimal): string` — wraps `numbers.format.incremental`. Returns the K/M/B/T/... string the UI renders. (Implementation lives in `src/idle/big-number/` so creators can customize the presentation; the service just re-exports it for SDK-consistency at SDK call sites.)
 - `geometricSeriesCost(baseCost, multiplier, currentLevel, quantity): Decimal` — wraps `numbers.calculateGeometricSeriesCost`.
@@ -158,9 +193,11 @@ Local-only prestige currency is trivially exploitable (rewrite the save, claim a
 
 **Wraps:** [`RundotGameAPI.notifications`](../.rundot-docs/rundot-developer-platform/api/NOTIFICATIONS.md).
 
-**Default triggers.**
+**Status: Ready to wire** — the wrapper and the trigger templates below are built, but the demo schedules **no** notifications. To switch one on, call the wrapper's schedule at the matching moment (e.g. on `lifecycles.onPause` for `offline_cap_full`).
 
-| Notification ID | Scheduled when | Delay | Copy | Deep link |
+**Trigger templates** (the wrapper defines these; you wire the `scheduleAsync` call):
+
+| Notification ID | Schedule it when | Delay | Copy | Deep link |
 |---|---|---|---|---|
 | `offline_cap_full` | `onPause` / `onSleep` | `offlineCap` value (default 4h) | "Your factories are full!" / "Come collect what they made." | Play screen (auto-opens `WelcomeBackModal`) |
 | `daily_gift_ready` | Player claims today's gift | 24h | "Daily gift ready!" / "Today's reward is waiting." | `ProfileScreen` → `DailyGiftSheet` |
@@ -168,7 +205,7 @@ Local-only prestige currency is trivially exploitable (rewrite the save, claim a
 
 The notification type also reserves two IDs — `event_starting` and `simulation_recipe_complete` — for features the kit doesn't ship in v1 (themed events, server-side simulation recipes). The copy templates exist; they fire only once you wire those features.
 
-Auto-cancel on app open. The wrapper iterates `getAllScheduledLocalNotifications()` and cancels everything in the kit's namespace when `lifecycles.onResume` fires — players aren't woken by a notification they already actioned.
+Auto-cancel helper. The wrapper exposes a cancel pass that iterates `getAllScheduledLocalNotifications()` and clears everything in the kit's namespace — call it from `lifecycles.onResume` so players aren't woken by a notification they already actioned.
 
 **What's configurable.**
 - Per-trigger enable/disable in `kit.config.ts`.
@@ -191,6 +228,8 @@ Auto-cancel on app open. The wrapper iterates `getAllScheduledLocalNotifications
 ### ADS — `src/services/ads.ts`
 
 **Wraps:** [`RundotGameAPI.ads`](../.rundot-docs/rundot-developer-platform/api/ADS.md).
+
+**Status: Live (partial)** — `presentRewardedAd('offline_boost_2x')` is wired into the welcome-back flow (`src/demo/DemoApp.tsx`). The other four placements (`flyby_10x`, `daily_gift_2x`, `speedup_skip`, `free_crate_skip`) are defined in the type but not yet triggered — wire each at its moment (a flyby tap, the daily-gift screen, etc.).
 
 > **Load-bearing kit stance:** the wrapper exports a **rewarded-only** primitive. `showInterstitialAd` exists in the SDK; the kit's wrapper deliberately does not re-export it. See [`docs/idle-design.md`](idle-design.md) rule 10 for the *AdCap 2026* rationale.
 
@@ -243,6 +282,8 @@ The kit makes the antipattern visible by *not shipping the wrapper*. If you have
 
 **Wraps:** [`RundotGameAPI.iap`](../.rundot-docs/rundot-developer-platform/api/PURCHASES.md).
 
+**Status: Live** — the shop screen and its three products run through this wrapper. The subscription helpers below are built and ready to wire if you add a subscription paywall.
+
 **Three IAP slots wired by default.**
 
 | Product ID | Display name | Price (Runbucks) | Contents |
@@ -284,12 +325,14 @@ Calibrated against the *AdCap* canonical 99/499/999 tier structure, pared to 3 f
 
 **Wraps:** [`RundotGameAPI.leaderboard`](../.rundot-docs/rundot-developer-platform/api/LEADERBOARD.md) (BETA).
 
-**What's wired.**
+**Status: Ready to wire** — the submit and query helpers are built and SDK-ready, but nothing in the demo submits a score or reads a rank yet. Add a submit call on prestige and render the query helpers on a leaderboard screen to switch it on.
+
+**What the wrapper provides.**
 - **Simple mode** (lifetime score), by default. No token, no score sealing. The 60-second per-player rate limit and anti-cheat trust-score system from the SDK apply automatically.
-- Default leaderboard: lifetime `prestige_count`. Period: `alltime`.
-- Score submit fires on every prestige action (debounced; one submit per prestige, not per increment).
+- Default metric: lifetime `prestige_count`. Period: `alltime`.
+- Intended trigger: submit once per prestige action (debounced — one submit per prestige, not per increment). Wire this call; it isn't invoked yet.
 - Query helpers: `getTopN(n: number)`, `getPodiumWithContext(top, ahead, behind)`, `getMyRank()`.
-- Default `config.json` ships `{ "leaderboard": { "requiresToken": false } }` — Simple mode, default periods, no overrides.
+- Recommended config: Simple mode (`requiresToken: false`), default periods, no overrides.
 
 **What's configurable.**
 - Score key (creator changes from `prestige_count` to `lifetime_earnings` or theme-specific metric).
@@ -302,7 +345,7 @@ Calibrated against the *AdCap* canonical 99/499/999 tier structure, pared to 3 f
 - Submit reject → log + retry once. Persistent failure logs `leaderboard_submit_failed` analytics; doesn't block prestige progression.
 - Query reject → UI surfaces "Couldn't load leaderboard. Retrying..." toast with auto-retry loop.
 
-**Why Simple mode and not Token / Score Sealing.** The kit's leaderboard reports prestige count, which is hard to fake without also gaining the corresponding simulation state (prestige currency is server-authoritative — see `simulation` above). For competitive idle games with cash prizes or high stakes, creators upgrade to Token or Score Sealing per the [`LEADERBOARD.md`](../.rundot-docs/rundot-developer-platform/api/LEADERBOARD.md) escalation guide.
+**Why Simple mode and not Token / Score Sealing.** Simple mode is the right default for a jam. But note: v1's prestige count is **client-side** (see ECONOMY STATE), so a determined player could fake a score. For competitive idle games with cash prizes or high stakes, make prestige server-authoritative first, then upgrade the board to Token or Score Sealing per the [`LEADERBOARD.md`](../.rundot-docs/rundot-developer-platform/api/LEADERBOARD.md) escalation guide.
 
 **Dev/prod differences.** Dev sandbox provides isolated leaderboards per game-build. Production uses live boards.
 
@@ -311,6 +354,8 @@ Calibrated against the *AdCap* canonical 99/499/999 tier structure, pared to 3 f
 ### ANALYTICS — `src/services/analytics.ts`
 
 **Wraps:** [`RundotGameAPI.analytics`](../.rundot-docs/rundot-developer-platform/api/ANALYTICS.md).
+
+**Status: Live** — the service is wired (used in `useGameRuntime` and the shop). Events fire where their moment is wired; the rest are pre-defined names you emit as you build those moments.
 
 **Kit-defined events** (the analytics service itself is always on — it can't be disabled, since the kit relies on it for observability — and these are the event names the kit defines; the wrappers emit the ones tied to a wired moment):
 
@@ -354,13 +399,15 @@ See [`ANALYTICS.md`](../.rundot-docs/rundot-developer-platform/api/ANALYTICS.md)
 
 **Wraps:** [`RundotGameAPI.social`](../.rundot-docs/rundot-developer-platform/api/SHARING.md).
 
+**Status: Ready to wire** — the wrapper builds the share payload and metadata, but no CTA in the demo invokes it and the receiver path isn't hooked up. Add a share button (e.g. in the prestige cutscene) and a `shareParams` read on launch to switch it on.
+
 > **Note:** the SDK names it `social.shareLinkAsync`, not `sharing.*`. The kit's wrapper preserves the kit-side naming (`sharing.ts`) for readability but internally calls the `social` namespace.
 
-**What's wired.**
-- Default trigger: **prestige milestone**. Every Nth prestige (default N=1; tunable) fires a share prompt. The trigger is opt-in per session — kit shows the share CTA in the `PrestigeCutscene` footer; player taps or dismisses.
+**What the wrapper provides / the intended wiring.**
+- Suggested trigger: **prestige milestone**. Every Nth prestige (default N=1; tunable) shows a share prompt — wire the CTA into the `PrestigeCutscene` footer.
 - Share params payload: `{ kit: 'idle-jam', milestone: <prestige_count>, multiplier: <multiplier_value>, challengerId: <profileId> }`.
 - Share metadata: `{ title: "I just hit prestige #N!", description: "Multiplier now ×<value>", imageUrl: <creator-provided> }`.
-- Receiver side: on app launch, the kit reads `RundotGameAPI.context.shareParams`. If `milestone` is set, the `WelcomeBackModal` is replaced with a "Challenge accepted" variant ("Beat my prestige #N").
+- Receiver side (to wire): on launch, read `RundotGameAPI.context.shareParams`; if `milestone` is set, swap the `WelcomeBackModal` for a "Challenge accepted" variant ("Beat my prestige #N").
 
 **What's configurable.**
 - Milestone cadence (every prestige vs every Nth).
@@ -380,14 +427,16 @@ See [`ANALYTICS.md`](../.rundot-docs/rundot-developer-platform/api/ANALYTICS.md)
 
 **Wraps:** [`RundotGameAPI.lifecycles`](../.rundot-docs/rundot-developer-platform/api/LIFECYCLES.md) (plural — the SDK exposes `lifecycles`, not `lifecycle`).
 
-**Five hooks the kit wires.**
+**Status: Live** — wired in `src/idle/game/useGameRuntime.ts` for save cadence, server-time refresh, and the welcome-back flow.
+
+**Hooks the kit wires.**
 
 | Hook | What the kit does |
 |---|---|
-| `onPause` | Persist save state; schedule offline-cap notification (when the cap window starts). |
-| `onResume` | Reload save state; refresh server time; check pending notifications; mount `WelcomeBackModal` if offline gains > 0. |
-| `onSleep` | Same as `onPause` (long background). Stop network churn — flush analytics, persist save, close the simulation subscription. |
-| `onAwake` | Refresh server time cache (rule 6); reconnect the simulation subscription. |
+| `onPause` | Persist save state. (Schedule the offline-cap notification here too, once you wire notifications.) |
+| `onResume` | Reload save state; refresh server time; mount `WelcomeBackModal` if offline gains > 0. |
+| `onSleep` | Same as `onPause` (long background). Flush analytics and persist save to stop network churn. |
+| `onAwake` | Refresh server time cache. |
 | `onQuit` | Final flush — save state + analytics. Treat as best-effort; `onSleep` is the load-bearing persistence hook. |
 
 **Why `onSleep` is load-bearing, not `onQuit`.** Per SDK best-practice ([`LIFECYCLES.md`](../.rundot-docs/rundot-developer-platform/api/LIFECYCLES.md)): "Persist aggressively on `onSleep`: do not rely on `onQuit` always firing." Forced quits and OOM kills skip `onQuit`. The kit's storage cadence (30s + `onPause` + `onSleep`) is engineered to make `onQuit` unimportant.
@@ -403,6 +452,8 @@ See [`ANALYTICS.md`](../.rundot-docs/rundot-developer-platform/api/ANALYTICS.md)
 ### ENVIRONMENT — `src/services/environment.ts`
 
 **Wraps:** [`RundotGameAPI.system`](../.rundot-docs/rundot-developer-platform/api/ENVIRONMENT.md).
+
+**Status: Live** — gates the debug console on `ProfileScreen`.
 
 > **Note.** The SDK path is `RundotGameAPI.system.getEnvironment().isDevelopment`. The kit's wrapper exposes this as `isDev()` so callers don't depend on the SDK structure.
 

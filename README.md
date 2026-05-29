@@ -61,7 +61,7 @@ Full walkthrough, prerequisites, and troubleshooting: [`docs/getting-started.md`
    - **Big numbers** — K/M/B/T/Aa/Ab… formatting that reads as velocity
    - **Action ribbon**, **flyby microevents**, **decision window** (off by default)
 
-2. **Rundot SDK pre-wiring** (`src/services/*`) — opinionated, fail-loud wrappers for STORAGE, TIME, BIGNUMBERS, NOTIFICATIONS, ADS (rewarded-only), PURCHASES, LEADERBOARD, ANALYTICS, SHARING, LIFECYCLES, ENVIRONMENT. Your app code never touches `RundotGameAPI.*` directly — the wrappers own the SDK quirks. See [`docs/sdk-wiring.md`](docs/sdk-wiring.md).
+2. **Rundot SDK pre-wiring** (`src/services/*`) — opinionated, fail-loud wrappers for STORAGE, TIME, BIGNUMBERS, NOTIFICATIONS, ADS (rewarded-only), PURCHASES, LEADERBOARD, ANALYTICS, SHARING, LIFECYCLES, ENVIRONMENT. Your app code never touches `RundotGameAPI.*` directly — the wrappers own the SDK quirks. Some are **live** in the demo (storage, time, the ad boost, IAP, analytics); others are **ready-to-wire** wrappers you drop a trigger into to expand your build (leaderboard, notifications, sharing). The "Wiring status at a glance" table in [`docs/sdk-wiring.md`](docs/sdk-wiring.md) shows exactly what's live vs. ready to wire.
 
 3. **A live tuning console** (`src/dev/*`) — `IdleDebugConsole`: tune balance live, fast-forward offline gains, preview prestige, inspect/edit save state, and sanity-check big-number formatting. Visible in dev, to the game's owner/editor in production, or via `?debug`.
 
