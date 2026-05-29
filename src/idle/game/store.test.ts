@@ -270,6 +270,75 @@ describe('tuning slice', () => {
   });
 });
 
+describe('spendPremium', () => {
+  it('debits premium and returns true when affordable', () => {
+    const store = freshStore(0);
+    store.setState({ ledger: { soft: 0, premium: 300, prestige: 0 } });
+    expect(store.getState().spendPremium(150)).toBe(true);
+    expect(store.getState().ledger.premium).toBe(150);
+  });
+
+  it('returns false and changes nothing when premium is insufficient', () => {
+    const store = freshStore(0);
+    store.setState({ ledger: { soft: 0, premium: 100, prestige: 0 } });
+    expect(store.getState().spendPremium(150)).toBe(false);
+    expect(store.getState().ledger.premium).toBe(100);
+  });
+
+  it('refuses a non-positive amount', () => {
+    const store = freshStore(0);
+    store.setState({ ledger: { soft: 0, premium: 100, prestige: 0 } });
+    expect(store.getState().spendPremium(0)).toBe(false);
+    expect(store.getState().ledger.premium).toBe(100);
+  });
+});
+
+describe('timeSkip', () => {
+  it('grants automated production for the skipped duration and returns it', () => {
+    const store = freshStore(0);
+    store.setState({ generators: { ...store.getState().generators, g0: { level: 1, automated: true, pending: 0 } } });
+    const granted = store.getState().timeSkip(10); // rate 1/s * 10s
+    expect(granted).toBe(10);
+    expect(store.getState().ledger.soft).toBe(10);
+    expect(store.getState().lifetimeSoftEarned).toBe(10);
+  });
+
+  it('counts only automated generators, like offline accrual', () => {
+    const store = freshStore(0);
+    store.setState({
+      generators: {
+        g0: { level: 1, automated: true, pending: 0 }, // 1/s automated
+        g1: { level: 1, automated: false, pending: 0 }, // 10/s but manual → excluded
+      },
+    });
+    expect(store.getState().timeSkip(10)).toBe(10);
+  });
+
+  it('applies the prestige multiplier', () => {
+    const store = freshStore(0);
+    store.setState({
+      ledger: { soft: 0, premium: 0, prestige: 10 }, // 2x
+      generators: { ...store.getState().generators, g0: { level: 1, automated: true, pending: 0 } },
+    });
+    expect(store.getState().timeSkip(10)).toBe(20);
+  });
+
+  it('grants nothing when no generator is automated', () => {
+    const store = freshStore(0);
+    store.setState({ generators: { ...store.getState().generators, g0: { level: 1, automated: false, pending: 0 } } });
+    expect(store.getState().timeSkip(10)).toBe(0);
+    expect(store.getState().ledger.soft).toBe(0);
+  });
+
+  it('is a no-op for a non-positive duration', () => {
+    const store = freshStore(0);
+    store.setState({ generators: { ...store.getState().generators, g0: { level: 1, automated: true, pending: 0 } } });
+    expect(store.getState().timeSkip(0)).toBe(0);
+    expect(store.getState().timeSkip(-5)).toBe(0);
+    expect(store.getState().ledger.soft).toBe(0);
+  });
+});
+
 describe('grantCurrency', () => {
   it('credits premium directly (e.g. an IAP grant)', () => {
     const store = freshStore(0);

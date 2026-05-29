@@ -1,44 +1,37 @@
 /**
- * Slow Pour — the demo's three IAP slots (docs/idle-design.md rule 10).
- * Calibrated to the AdCap-canonical pack hierarchy, pared to three for jam scope.
+ * Slow Pour — the demo's premium-priced shop goods (docs/idle-design.md rule 10).
+ * Goods cost premium currency (a local ledger spend), not RunBucks. RunBucks
+ * enters the economy only via the shop's converter and the piggy bank break.
  * Each product names its contents (transparent pricing) and a grant handler the
- * ShopScreen runs after a successful RunBucks spend.
+ * ShopScreen runs after a successful premium spend.
  */
-import type { KitProductId } from '../../services/iap';
 import type { GameStore } from '../../idle/game/store';
 
+/** Default time-skip window: 4h, matching the offline accrual cap. */
+export const TIME_SKIP_SECONDS = 4 * 3600;
+
 export interface DemoProduct {
-  id: KitProductId;
+  id: 'time_skip' | 'multiplier_permit';
   name: string;
-  priceRunbucks: number;
+  pricePremium: number;
   contents: string;
   grant: (store: GameStore) => void;
 }
 
 export const SLOW_POUR_IAP: readonly DemoProduct[] = [
   {
-    id: 'coin_pack_s',
-    name: 'Coin Pack S',
-    priceRunbucks: 100,
-    contents: '50,000 coins + 25 premium',
+    id: 'time_skip',
+    name: 'Time Skip (4h)',
+    pricePremium: 150,
+    contents: '4h of automated production, instantly',
     grant: (s) => {
-      s.grantCurrency('soft', 50_000);
-      s.grantCurrency('premium', 25);
-    },
-  },
-  {
-    id: 'piggy_bank_break',
-    name: 'Break Piggy Bank',
-    priceRunbucks: 199,
-    contents: 'All accumulated premium currency',
-    grant: (s) => {
-      s.breakPiggyBank();
+      s.timeSkip(TIME_SKIP_SECONDS);
     },
   },
   {
     id: 'multiplier_permit',
     name: 'Multiplier Permit (24h)',
-    priceRunbucks: 299,
+    pricePremium: 299,
     // A real timed buff is a creator extension; the demo grants an instant bonus.
     contents: '24h 2× boost (demo: instant coin bonus)',
     grant: (s) => {

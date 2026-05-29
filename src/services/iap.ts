@@ -2,8 +2,9 @@
  * PURCHASES service — RunBucks spend + subscriptions.
  *
  * Contract: docs/sdk-wiring.md § PURCHASES. Wraps `RundotGameAPI.iap`. The kit
- * ships three product slots and the subscription tier surface, exposing the
- * kit's own typed API rather than the raw SDK.
+ * ships two RunBucks-spend transactions (premium converter + piggy break) and
+ * the subscription tier surface, exposing the kit's own typed API rather than
+ * the raw SDK. Premium-priced shop goods spend the local ledger, not the SDK.
  *
  * SDK shape notes (verified against the installed types, which differ from the
  * PRD/brief):
@@ -21,8 +22,14 @@
  */
 import RundotGameAPI from '@series-inc/rundot-game-sdk/api';
 
-/** The kit's three default product slots (docs/sdk-wiring.md § PURCHASES). */
-export type KitProductId = 'coin_pack_s' | 'piggy_bank_break' | 'multiplier_permit';
+/**
+ * The kit's RunBucks-spend transactions (docs/sdk-wiring.md § PURCHASES). Both
+ * are dynamic-amount: `premium_convert` spends a player-chosen RunBucks amount
+ * (1:1 -> premium); `piggy_bank_break` spends `ceil(piggyBank / 10)`. Premium-
+ * priced shop goods are local ledger spends that never reach the SDK, so they
+ * are not product ids here.
+ */
+export type KitProductId = 'premium_convert' | 'piggy_bank_break';
 
 /** Platform subscription tiers, lowest → highest. */
 export type KitSubscriptionTier = 'CORE' | 'PLUS' | 'PRIME' | 'ULTIMATE';
