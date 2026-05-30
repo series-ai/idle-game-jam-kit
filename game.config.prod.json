@@ -1,5 +1,6 @@
 {
   "relativePathToDistFolder": "dist",
   "usesPreloader": false,
-  "orientation": "portrait"
+  "orientation": "portrait",
+  "kitId": "idle-hands"
 }
