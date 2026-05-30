@@ -34,6 +34,10 @@ npm run dev
 
 Step 4 opens a URL the CLI prints. You'll see the Run.Game playground sandbox hosting the kit — a playable Slow Pour coffee-roastery idle: buy businesses, hire managers, prestige, claim offline gains, break the piggy bank.
 
+### Game-jam entry
+
+`game.config.prod.json` ships `"kitId": "idle-hands"`. `rundot init` reads it and stamps your new game with that kit id, which is how a published game auto-enters the matching Game Jam leaderboard while the jam's submission window is open. Leave it in place to compete; remove the line if you don't want the game tied to the jam.
+
 ---
 
 ## Make it yours — three paths
