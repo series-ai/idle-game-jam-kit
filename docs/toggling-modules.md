@@ -1,6 +1,6 @@
 # Toggling Modules
 
-How to turn the kit's idle modules on and off.
+How to turn off the parts of the idle parts bin you're not using.
 
 `src/kit.config.ts` is the **declared source of truth** for which modules your game runs. It holds the flags, a dependency graph, and a boot-time validator that fails loud on an impossible combination.
 
@@ -9,7 +9,7 @@ How to turn the kit's idle modules on and off.
 export const kitConfig = {
   modules: {
     bigNumber: true,
-    currency: true,           // load-bearing — most others depend on this
+    currency: true,           // most other modules depend on this
     offlineProgress: true,
     actionRibbon: true,
     prestige: true,
@@ -42,7 +42,7 @@ Each toggleable module reads its own flag and self-disables, so flipping a flag 
 
 1. Delete `src/idle/piggy-bank/`.
 2. Remove `piggyBank` from `src/kit.config.ts` (and `MODULE_DEPENDENCIES` in `src/lib/kit-runtime.ts`).
-3. Remove any imports of `src/idle/piggy-bank/*` from `src/demo/*` (if you're keeping the demo).
+3. Remove any imports of `src/idle/piggy-bank/*` from your own code (if you wired the module into your game).
 4. Run `npm run typecheck` to catch dangling references.
 
 Best for: "I will never use this and want it gone."
@@ -56,7 +56,7 @@ Set the flag to `false`:
 piggyBank: false,
 ```
 
-The module's UI stops rendering immediately — no wrapping, no other edits, because the kit's modules self-gate on their flag. Flip it back to restore it. The module file stays in the bundle, and because the gate lives inside the component it holds wherever you mount that component, so it survives a reskin.
+The module's UI stops rendering right away. You don't need to wrap it or edit anything else, because the kit's modules check their own flag. Flip it back to restore it. The module file stays in the bundle. The flag check lives inside the component, so it keeps working wherever you mount that component.
 
 The toggleable modules are `piggyBank`, `dailyGift`, `managerCards`, `flyby`, `actionRibbon`, `prestige`, and `offlineProgress` (disabling the last also skips offline accrual and its `offline_cap_overflow` analytics). `currency` and `bigNumber` are the core loop and have no off switch. `decisionWindow` is logic-only: the kit ships a `decisionWindowOpen()` helper (`src/idle/decision-window/decision.ts`) but no UI, so its flag gates a feature you build yourself. For your *own* components, gate them the way the kit does: `{isModuleEnabled('piggyBank') && <MyWidget />}`.
 
@@ -91,7 +91,7 @@ KitConfigError: Invalid kit.config.ts module flags — 1 dependency conflict(s):
     Fix one of: set modules.currency = true, or set modules.piggyBank = false.
 ```
 
-Why fail loud instead of cascade-disable: cascade-disable hides what you actually got. Failing loud makes the intent-vs-configuration mismatch visible immediately. (This rationale is rule-grade — see the "cascading silent feature disable" antipattern in [`idle-design.md`](idle-design.md).)
+Why fail loud instead of cascade-disable: a silent cascade-disable hides what you actually got. Failing loud makes the mismatch between what you declared and what would run visible right away, so you fix the config instead of shipping a game that's quietly missing a feature.
 
 ## Where the dependency graph lives
 
