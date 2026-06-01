@@ -74,7 +74,7 @@ Full walkthrough, prerequisites, and troubleshooting: [`docs/getting-started.md`
 
 ## Stack
 
-- **React 18 + TypeScript + Vite 6** on `@series-inc/rundot-game-sdk` v5.14
+- **React 18 + TypeScript + Vite 6** on `@series-inc/rundot-game-sdk` 5.17
 - **Build target:** HTML5, mobile-first, deployed via `rundot deploy`
 - **State:** Zustand. **Tests:** Vitest + Testing Library.
 
