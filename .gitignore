@@ -11,4 +11,7 @@ coverage/
 
 # Agent planning/review trails — internal "how the sausage is made".
 # This kit ships externally, so these never belong in the repo or a PR.
-.agent-docs/
+# TEMPORARILY un-ignored for an Autobots Harness run (the Evaluator commits the
+# review trail per task). RESTORE before opening the PR:
+#   git rm -r --cached .agent-docs && uncomment the line below.
+# .agent-docs/
