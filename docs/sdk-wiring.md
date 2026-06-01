@@ -103,7 +103,7 @@ Every per-surface wrapper exports the SDK API surface as **typed functions on th
 
 **What's wired.**
 - One canonical save key: `kit_save_v1`. Single-blob save state. Schema version embedded in the key suffix so migrations can run.
-- Save cadence: every **30 seconds** during active play, plus on every `lifecycles.onPause` / `onSleep` / `onQuit` (rule 6 in `lifecycles` section below).
+- Save cadence: every **30 seconds** during active play, plus on every `lifecycles.onPause` / `onSleep` / `onQuit` (see the `lifecycles` section below).
 - Read on `lifecycles.onResume`. If absent, treat as first launch.
 - Big numbers serialized as strings (the SDK's `BE:` prefix convention).
 - Schema migrations run sequentially on load. The migration chain lives in `src/services/storage.ts` (empty at v1; each entry is a pure `(prev) => next` transform).
@@ -139,7 +139,7 @@ Every per-surface wrapper exports the SDK API surface as **typed functions on th
 2. Model prestige currency as a simulation entity; keep fast-moving active-run state (soft currency, generator levels) client-side for responsiveness.
 3. Read it on resume via `getStateAsync` / `subscribeAsync` and reconcile against the local store.
 
-Local-only prestige currency is trivially exploitable (rewrite the save, claim an infinite multiplier); server-authoritative makes it a real progression axis. That's the whole point of the prestige loop ([`docs/idle-design.md`](idle-design.md) rule 5) — so wire this before running anything with stakes.
+Local-only prestige currency is trivially exploitable: rewrite the save, claim an infinite multiplier. Server-authoritative makes it a real progression axis. Wire this before running anything with stakes.
 
 ---
 
@@ -161,7 +161,7 @@ Local-only prestige currency is trivially exploitable (rewrite the save, claim a
 - First fetch reject → throw `KitTimeError`. The kit treats server time as load-bearing for offline accrual; if we can't get it, we can't safely compute offline gains. Welcome-back modal surfaces "Couldn't reach Rundot — playing offline" recovery.
 - Subsequent fetch reject (network blip during play) → silently continue with last-good cached value + delta. Best-effort.
 
-**Why server time, not `Date.now()`.** Client clocks lie. A player who rolls their device clock forward 24 hours could otherwise mint infinite offline accrual. Anchoring against `RundotGameAPI.time.requestTimeAsync()` makes this exploit impossible. This is rule 6 in [`docs/idle-design.md`](idle-design.md) (offline accrual) — implementation lives here.
+**Why server time, not `Date.now()`.** Client clocks lie. A player who rolls their device clock forward 24 hours could otherwise mint infinite offline accrual. Anchoring against `RundotGameAPI.time.requestTimeAsync()` makes this exploit impossible. Offline progress is the hook that brings players back, so it's worth getting right — see the optional [`docs/idle-genre.md`](idle-genre.md) note.
 
 **Dev/prod differences.** None.
 
@@ -180,7 +180,7 @@ Local-only prestige currency is trivially exploitable (rewrite the save, claim a
 - `maxAffordable(playerCash, baseCost, multiplier, currentLevel): number` — wraps `numbers.calculateMaxAffordableDecimal`. Returns an integer quantity for bulk-buy controls.
 - Persistence helper: `serialize(value: Decimal): string` returns the `BE:` prefix string the SDK expects in storage. `deserialize(raw)` is the inverse.
 
-**What's configurable.** Nothing in the wrapper — the SDK's arithmetic is canonical. Presentation (K/M/B/T cutoffs, decimal precision) is configurable in `src/idle/big-number/` per [`docs/idle-design.md`](idle-design.md) rule 9.
+**What's configurable.** Nothing in the wrapper — the SDK's arithmetic is the source of truth. Presentation (K/M/B/T cutoffs, decimal precision) is configurable in `src/idle/big-number/`.
 
 **Fail-loud rules.**
 - Invalid input to `normalize` (malformed `BE:` string, NaN) → throw `KitNumberError`. The kit treats malformed numbers as corrupt save state (storage layer's job to recover).
@@ -217,7 +217,7 @@ Auto-cancel helper. The wrapper exposes a cancel pass that iterates `getAllSched
 - Permission check via `isLocalNotificationsEnabled()` before scheduling. If false, skip scheduling silently. No nag, no permission prompt loop.
 - `setLocalNotificationsEnabled(true)` only fires from the explicit Settings toggle, never automatically.
 
-**Copy rule (load-bearing per [`docs/idle-design.md`](idle-design.md) rule 6).** Positive framing only. Loss framing — "you're losing earnings" / "factories will overflow" — is documented as a violation. The wrapper does not enforce this in code (it accepts any copy), but the default templates are positive-framed and the kit's review checklist flags loss-framed copy.
+**Copy rule.** Positive framing only. Avoid loss framing like "you're losing earnings" or "factories will overflow." The wrapper does not enforce this in code (it accepts any copy), but the default templates are positive-framed.
 
 **Dev/prod differences.** None — local notifications work the same in dev and prod.
 
@@ -231,7 +231,7 @@ Auto-cancel helper. The wrapper exposes a cancel pass that iterates `getAllSched
 
 **Status: Live (partial)** — `presentRewardedAd('offline_boost_2x')` is wired into the welcome-back flow (`src/demo/DemoApp.tsx`). The other four placements (`flyby_10x`, `daily_gift_2x`, `speedup_skip`, `free_crate_skip`) are defined in the type but not yet triggered — wire each at its moment (a flyby tap, the daily-gift screen, etc.).
 
-> **Load-bearing kit stance:** the wrapper exports a **rewarded-only** primitive. `showInterstitialAd` exists in the SDK; the kit's wrapper deliberately does not re-export it. See [`docs/idle-design.md`](idle-design.md) rule 10 for the *AdCap 2026* rationale.
+> **Kit stance:** the wrapper exports a **rewarded-only** primitive. `showInterstitialAd` exists in the SDK; the kit's wrapper deliberately does not re-export it. Forced ads damage player trust fast, so the kit makes you write code to opt into them.
 
 **Exported surface.**
 
@@ -272,7 +272,7 @@ That's it. No interstitial function. No banner. No "monetization service" with a
 **How to add a forced ad (don't).** A creator who really wants interstitials must:
 1. Edit `src/services/ads.ts` to export a wrapper around `RundotGameAPI.ads.showInterstitialAd`. Visible code change.
 2. Document the placement gating you'll add (new-player suppression, an IAP-buyer cooldown, etc.).
-3. Accept the trade-off documented in [`docs/idle-design.md`](idle-design.md) rule 10.
+3. Accept the trade-off: forced interstitials trade short-term revenue for player trust.
 
 The kit makes the antipattern visible by *not shipping the wrapper*. If you have to write code to enable forced ads, you have to think about it.
 
@@ -291,7 +291,7 @@ The kit makes the antipattern visible by *not shipping the wrapper*. If you have
 | `premium_convert` | Convert RunBucks → Premium | player-chosen | Premium currency, 1:1 |
 | `piggy_bank_break` | Break Piggy Bank | `ceil(premium / 10)` | Accumulated premium currency (10 premium per RunBuck) |
 
-Premium-priced shop goods — Time Skip (150 premium) and Multiplier Permit (299 premium) — are local ledger spends and never touch the SDK (see [`docs/idle-design.md`](idle-design.md) rule 10).
+Premium-priced shop goods — Time Skip (150 premium) and Multiplier Permit (299 premium) — are local ledger spends and never touch the SDK.
 
 **What's wired.**
 - `getRunbucksBalance()` wraps `iap.getHardCurrencyBalance()`.
@@ -367,7 +367,7 @@ Premium-priced shop goods — Time Skip (150 premium) and Multiplier Permit (299
 - `rewarded_ad_offered`, `rewarded_ad_watched`, `rewarded_ad_dismissed`
 - `currency_earned`, `currency_spent`
 - `subscription_status_checked`, `subscription_purchase_started`, `subscription_purchase_complete`
-- `iap_funnel_piggy_bank_full` — the kit's primary first-purchase conversion trigger ([`docs/idle-design.md`](idle-design.md) rule 10)
+- `iap_funnel_piggy_bank_full` — the kit's primary first-purchase conversion trigger
 
 See [`ANALYTICS.md`](../.rundot-docs/rundot-developer-platform/api/ANALYTICS.md) for the event and parameter schema the SDK expects.
 
@@ -480,13 +480,13 @@ The kit deliberately does not pre-wire these surfaces. Creators can add them by 
 
 | Surface | Why deferred / never |
 |---|---|
-| `ENERGY_SYSTEM` | **Default off.** Per the *Egg, Inc.* subversion ([`docs/idle-design.md`](idle-design.md) rule 11 context): energy is the wrong gating model for idle. Personal action-gating contradicts the genre's offline-accrual promise. Creators who want energy should document why in their repo. |
-| `ACCESS_GATE` | Touchpoint surface; not in the idle genre's canon. Creators with age-gates or region restrictions add as needed. |
+| `ENERGY_SYSTEM` | **Default off.** Energy-gating caps how much a player can do per session, which works against the offline accrual an idle game is built around. Creators who want energy should document why in their repo. |
+| `ACCESS_GATE` | Touchpoint surface most idle games don't need. Creators with age-gates or region restrictions add as needed. |
 | `EXPERIMENTS` | Adjacent to the kit's `isDev()` gate but distinct — A/B testing infrastructure. Creators add when they're running tests. |
-| `AI` | Not part of the idle canon. Creators add for procedural content or generative features. |
-| `GACHA_SYSTEM` | Conflicts with [`docs/idle-design.md`](idle-design.md) rule 12 (cosmetic, non-extractable collection). If a creator wants gacha, they're building a different genre. |
+| `AI` | Not needed for the core idle loop. Creators add for procedural content or generative features. |
+| `GACHA_SYSTEM` | Extractable, randomized-pull collection is a different genre from idle. If a creator wants gacha, they're building something else on top of the kit. |
 | `MULTIPLAYER` | Co-op contracts (the *Egg, Inc.* Contracts analog) aren't shipped. Add the SDK surface if your game needs real-time or async multiplayer. |
-| `UGC` | User-generated content not in the idle canon. Creators add for level-editor or custom-content features. |
+| `UGC` | User-generated content isn't part of the core idle loop. Creators add for level-editor or custom-content features. |
 | `VIDEO`, `HAPTICS`, `IN_APP_MESSAGING` | Creator-elective. Wire as needed; not load-bearing for the genre. |
 | `ASSETS`, `SHARED_ASSETS`, `EMBEDDED_LIBRARIES` | Asset / library plumbing — handled by the kit's Vite build, not via SDK calls. |
 | `PRELOADER`, `SAFE_AREA`, `NAVIGATION` | Platform / UI infrastructure — the kit's scaffold handles these via component patterns, not via service wrappers. |
