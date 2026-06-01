@@ -1,9 +1,9 @@
 # `src/idle/*` — idle runtime systems
 
 The kit's genre primitives. Each module is self-contained, reads its flag from
-[`src/kit.config.ts`](../kit.config.ts), and is independently testable. The design
-intent behind each lives in [`docs/idle-design.md`](../../docs/idle-design.md)
-(the twelve rules); this is the implementation index.
+[`src/kit.config.ts`](../kit.config.ts), and is independently testable. This is the
+implementation index. For an optional look at the genre and a few games worth
+playing, see [`docs/idle-genre.md`](../../docs/idle-genre.md).
 
 ## Architecture
 
@@ -16,7 +16,7 @@ src/idle/
 ├── scene/       the map skin: GameScene + BusinessNode + GeneratorDetailSheet
 ├── juice/       motion primitives: ProductionBar, useCountUp
 ├── components/  the list skin: GeneratorCard + GeneratorWall
-├── ui/          shared visual tokens + animations (reskinnable via CSS vars)
+├── ui/          shared visual tokens + animations (themeable via CSS vars)
 └── <module>/    one folder per toggleable module (below)
 ```
 
@@ -54,7 +54,7 @@ game needs generators and a store.
 - **Pure logic is dependency-free and TDD'd** — it runs in unit tests and dev
   without the Rundot host. The store wires it together; components render it.
 - **Components read tokens, not hardcoded colors** (`ui/tokens.ts`) so creators
-  reskin via CSS variables. See [`docs/reskin-guide.md`](../../docs/reskin-guide.md).
+  can theme the kit via CSS variables. See [`docs/primitives-guide.md`](../../docs/primitives-guide.md).
 - **Dependencies are declared centrally** in `src/lib/kit-runtime.ts`
   (`MODULE_DEPENDENCIES`), not per-module — the boot validator needs the whole
   graph before any module imports. See [`docs/toggling-modules.md`](../../docs/toggling-modules.md).
