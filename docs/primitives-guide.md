@@ -1,19 +1,16 @@
-# Primitives Guide — build from scratch on the kit
+# Primitives Guide — the parts bin
 
-The clean-slate path. You delete the Slow Pour demo and compose your own game
-directly from the `src/idle/*` primitives. More work than a reskin, full control.
+This is the catalog of the parts bin in `src/idle/*`. The kit boots a two-tab
+skeleton (a minimal clicker plus an SDK smoke-test panel). The skeleton is where
+you start. Edit `src/skeleton/*` to grow it into your game, or replace it with
+your own root and pull the pieces you want from the list below.
+
+You compose a game from these parts. Each one is plain data or a small headless
+hook, so you keep full control of how it looks.
 
 ---
 
-## 1. Remove the demo
-
-```bash
-rm -rf src/demo
-```
-
-Then repoint `src/App.tsx` at your own root (replace the re-export).
-
-## 2. Define your generators
+## 1. Define your generators
 
 Generators are plain data (`GeneratorDef[]`). Author them anywhere:
 
@@ -26,7 +23,7 @@ export const MY_GENERATORS: GeneratorDef[] = [
 ];
 ```
 
-## 3. Create the store and provide it
+## 2. Create the store and provide it
 
 ```tsx
 import { useRef } from 'react';
@@ -53,20 +50,20 @@ export default function App() {
 `useGameRuntime` returns `{ offline, dismissOffline }` if you want to render the
 `WelcomeBackModal` yourself.
 
-## 4. Pick a skin — or build your own
+## 3. Pick a skin, or build your own
 
-The kit ships **two presentations of the same game**, both driven by the same
-state, so you choose how your game looks without rewriting mechanics:
+The kit ships two presentations of the same game, both driven by the same state.
+Pick how your game looks without rewriting mechanics:
 
 ```tsx
-import { GameScene } from './idle/scene/GameScene';        // businesses on a map (Idle-Frontier style)
-import { GeneratorWall } from './idle/components/GeneratorWall'; // a list of cards (AdCap style)
+import { GameScene } from './idle/scene/GameScene';        // buildings placed on a map
+import { GeneratorWall } from './idle/components/GeneratorWall'; // a list of cards
 ```
 
-### The headless seam — build any presentation
+### The headless seam: build any presentation
 
-Both skins are thin renderers over one headless hook, `useGeneratorCard(def)`,
-which returns display data + bound actions and **no JSX**:
+Both skins are thin renderers over one headless hook, `useGeneratorCard(def)`.
+It returns display data and bound actions, and no JSX:
 
 ```tsx
 const c = useGeneratorCard(def);
@@ -75,10 +72,9 @@ const c = useGeneratorCard(def);
 //   buyMode, setBuyMode, buyQty, buyCost, canBuy, buy() }
 ```
 
-To build a *visually distinctive* game — your own card, an isometric building, a
-`<canvas>`/Pixi sprite — write your own component against this hook and place it
-with `def.scene = { x, y }`. You never re-derive the economy math. That's the
-difference between fighting the kit and building on it:
+To build your own look (a custom card, an isometric building, a `<canvas>` or
+Pixi sprite), write a component against this hook and place it with
+`def.scene = { x, y }`. You never re-derive the economy math:
 
 ```tsx
 function MyBuilding({ def }) {
@@ -87,8 +83,8 @@ function MyBuilding({ def }) {
 }
 ```
 
-`BusinessNode` (the kit's map building) is ~120 lines of positioned DOM — copy it
-as a starting point, or swap in a real render engine against the same hook.
+`BusinessNode` (the kit's map building) is about 120 lines of positioned DOM.
+Copy it as a starting point, or swap in a real render engine against the same hook.
 
 ### Or drop in / compose the prebuilt parts:
 
@@ -112,23 +108,23 @@ as a starting point, or swap in a real render engine against the same hook.
 For one generator, prefer `useGeneratorCard(def)`. For broad reads/writes, use
 `useGame(selector)` + `useGameActions()` (both from `idle/game/GameContext`).
 
-## 5. Reach for the pure logic directly
+## 4. Reach for the pure logic directly
 
 If you're building custom UI, the math modules are dependency-free and testable:
 `big-number/format`, `economy/curves`, `prestige/formulas`, `offline-progress/accrual`,
 `currency/ledger`, `piggy-bank/piggy`, `daily-gift/calendar`.
 
-## 6. Turn modules off you don't want
+## 5. Turn off modules you don't want
 
-Flip flags in `src/kit.config.ts` and respect the dependency graph — see
+Flip flags in `src/kit.config.ts` and respect the dependency graph. See
 [`toggling-modules.md`](toggling-modules.md). The boot validator throws on conflicts.
 
 ---
 
 ## Keep the architecture intact
 
-- All SDK access goes through `src/services/*`. Don't call `RundotGameAPI.*` from
-  your app/UI code.
-- The design canon in [`idle-design.md`](idle-design.md) still applies — the
-  primitives encode it, but you can defeat it with bad content (e.g. a 1.3×
-  cost curve). Read the twelve rules before deviating.
+- All SDK access stays in `src/services/*`. Don't call `RundotGameAPI.*` from
+  your app or UI code.
+
+Optional: [`idle-genre.md`](idle-genre.md) has a few notes on the genre and some
+games worth playing.
