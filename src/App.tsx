@@ -1,9 +1,5 @@
 /**
- * App root — a single indirection into the demo.
- *
- * The kit ships the Slow Pour demo as the default app. To build your own game:
- *   - reskin: edit src/demo/content/* and src/demo/theme/*
- *   - clean slate: delete src/demo/ and replace this file with your own root
- *     composed from src/idle/* primitives.
+ * App root — the single indirection point. Points at the skeleton by default.
+ * To build your game: replace this with your own root, or edit src/skeleton/*.
  */
-export { DemoApp as default } from './demo/DemoApp';
+export { SkeletonApp as default } from './skeleton/SkeletonApp';
