@@ -6,15 +6,16 @@
 
 **Architecture:** The kit has two UI layers today. The *live* layer is the idle kit (`src/idle/*`, `src/services/*` wrappers, `DemoApp`/Slow Pour). A *dead* layer is the original Run.Game React starter (`src/style.css`, `src/tabs/*`, `src/components/{TabBar,Button,Card,Stack}`) — orphaned, calls `RundotGameAPI.*` directly, and ships a `showInterstitialAd` button the kit's own docs ban. We delete both the demo and the dead starter, and build a new minimal skeleton on the live layer: a single-generator clicker plus an SDK smoke-test panel exercising the `src/services/*` wrappers. The 64-file `src/idle/*` parts bin and the `src/services/*` wrapper layer stay intact. Docs are rewritten; the 12-rule `idle-design.md` becomes a short optional note.
 
-**Tech Stack:** React 18 + TypeScript + Vite 6, Zustand store, Vitest + Testing Library, `@series-inc/rundot-game-sdk` v5.14.
+**Tech Stack:** React 18 + TypeScript + Vite 6, Zustand store, Vitest + Testing Library, `@series-inc/rundot-game-sdk` 5.17.0 (latest, bumped before Wave 1).
 
 **Conventions to keep intact (AGENTS.md):** SDK calls only through `src/services/*` (never `RundotGameAPI.*` in app code); fail-loud; original names only (real game names appear only as go-play links, never in code/copy); read `.rundot-docs/` for SDK surfaces.
 
 **Wave structure (from the Depends-on graph):**
-- Wave 1 (no deps, scoped/independent verification, disjoint paths): tasks 1, 2, 3, 7, 8, 9, 10, 11, 12, 13, 14, 15.
-- Wave 2: task 4 (after 2, 3).
-- Wave 3: task 5 (after 1, 4) — full-suite verification on a stable tree.
-- Wave 4: task 6 (after 5) — full-suite verification on a stable tree.
+- Wave 1 (no deps, scoped/independent verification, disjoint paths): tasks 1, 2, 7, 8, 9, 10, 11, 12, 13, 14, 15.
+- Wave 2: task 3 (serialized after task 2 — both are UI tasks sharing the single preview port).
+- Wave 3: task 4 (after 2, 3).
+- Wave 4: task 5 (after 1, 4) — full-suite verification on a stable tree.
+- Wave 5: task 6 (after 5) — full-suite verification on a stable tree.
 
 Per-task verification is **scoped** (a single test file or a file-scoped `git grep`) so parallel wave-1 tasks don't race on the shared working tree; full `typecheck`/`test`/`build` runs only in the deletion tasks (alone in their waves) and in the final `## E2E gate`.
 
@@ -284,7 +285,7 @@ This tab is **SDK-free** — it reads only the Zustand store, no `src/services/*
 
 ### Task 3: SDK smoke-test panel
 
-**Depends on:** none
+**Depends on:** task 2 — serialized; both are UI tasks that drive the single preview port
 **Owns paths:**
 - `src/skeleton/SdkPanelTab.tsx`
 - `src/skeleton/SdkPanelTab.test.tsx`
