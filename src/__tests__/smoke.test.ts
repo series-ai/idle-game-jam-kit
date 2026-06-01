@@ -1,7 +1,7 @@
 /**
  * Kit-level smoke tests — exercise the assembled store end-to-end with local
  * content (no demo dependency), plus the boot-config validator's throw path.
- * Relocated out of src/demo so it survives the demo's removal.
+ * Relocated to a kit-level home so it survives the demo's removal.
  */
 import { describe, it, expect } from 'vitest';
 import { createGameStore } from '../idle/game/store';

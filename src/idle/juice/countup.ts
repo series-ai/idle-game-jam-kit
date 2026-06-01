@@ -1,6 +1,6 @@
 /**
  * Frame-rate-independent exponential smoothing — the math behind the currency
- * counter (docs/idle-design.md: "always-in-motion").
+ * counter (always-in-motion).
  *
  * Unlike a fixed-duration tween, this eases toward a *moving* target without
  * ever restarting, so a value that changes every animation frame (continuous

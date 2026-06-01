@@ -1,7 +1,7 @@
 /**
  * Currency ledger — pure, immutable logic for the kit's three currencies.
  *
- * Three currencies, no more (docs/idle-design.md rule 2): soft (production
+ * The three currencies: soft (production
  * output), premium (time-skips / piggy-bank source), prestige (permanent
  * multiplier substrate). The type is locked to exactly these three; adding a
  * fourth requires editing the union, which is the intended friction.

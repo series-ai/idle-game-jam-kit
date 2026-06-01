@@ -1,5 +1,5 @@
 /**
- * Flyby microevent reward math (docs/idle-design.md rule 7).
+ * Flyby microevent reward math.
  *
  * A tapped flyby grants a few seconds of the player's best generator output —
  * small enough that missing it doesn't sting, big enough that catching it feels

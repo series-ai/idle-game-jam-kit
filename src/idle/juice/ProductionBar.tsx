@@ -1,6 +1,6 @@
 /**
  * ProductionBar — the signature idle "this is producing" cue
- * (docs/idle-design.md: always-in-motion).
+ * (always-in-motion).
  *
  * Two modes:
  *  - `looping`: an automated generator continuously cycles — a CSS animation

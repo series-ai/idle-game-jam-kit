@@ -39,7 +39,7 @@ If you're expanding the kit, the **Ready to wire** rows are the low-effort wins:
 
 ### 1. SDK calls only via `src/services/<surface>.ts`
 
-App code (`src/App.tsx`, `src/demo/*`) and idle modules (`src/idle/*`) must **never** call `RundotGameAPI.*` directly. Every call goes through a service wrapper at `src/services/<surface>.ts`.
+App code (`src/App.tsx`, `src/skeleton/*`) and idle modules (`src/idle/*`) must **never** call `RundotGameAPI.*` directly. Every call goes through a service wrapper at `src/services/<surface>.ts`.
 
 **Why.** Centralizes the error-handling pattern, the test-mock seam, the dev-vs-prod gates, and the kit's opinions. If the SDK ever changes shape (it's beta in several surfaces), one file changes per surface — not the whole codebase.
 
@@ -229,7 +229,7 @@ Auto-cancel helper. The wrapper exposes a cancel pass that iterates `getAllSched
 
 **Wraps:** [`RundotGameAPI.ads`](../.rundot-docs/rundot-developer-platform/api/ADS.md).
 
-**Status: Live (partial)** — `presentRewardedAd('offline_boost_2x')` is wired into the welcome-back flow (`src/demo/DemoApp.tsx`). The other four placements (`flyby_10x`, `daily_gift_2x`, `speedup_skip`, `free_crate_skip`) are defined in the type but not yet triggered — wire each at its moment (a flyby tap, the daily-gift screen, etc.).
+**Status: Live (partial)** — `presentRewardedAd('offline_boost_2x')` is wired into the welcome-back flow (`src/skeleton/SkeletonApp.tsx`). The other four placements (`flyby_10x`, `daily_gift_2x`, `speedup_skip`, `free_crate_skip`) are defined in the type but not yet triggered — wire each at its moment (a flyby tap, the daily-gift screen, etc.).
 
 > **Kit stance:** the wrapper exports a **rewarded-only** primitive. `showInterstitialAd` exists in the SDK; the kit's wrapper deliberately does not re-export it. Forced ads damage player trust fast, so the kit makes you write code to opt into them.
 
@@ -304,7 +304,7 @@ Premium-priced shop goods — Time Skip (150 premium) and Multiplier Permit (299
 - Subscription purchase: `purchaseSubscription(tier, interval)` wraps `iap.purchaseSubscription(tier, interval)`. Intervals are **lowercase** per the SDK types: `'weekly' | 'monthly' | 'annual'`.
 
 **What's configurable.**
-- The premium-priced shop goods (`src/demo/content/iap.ts`): names, premium prices, contents, and grant handlers. The two RunBucks rates — converter (1:1) and piggy break (`RUNBUCKS_PER_PREMIUM`) — are constants creators can retune.
+- The premium-priced shop goods you define: names, premium prices, contents, and grant handlers. The two RunBucks rates — converter (1:1) and piggy break (`RUNBUCKS_PER_PREMIUM`) — are constants creators can retune.
 - Per-tier subscription benefits (e.g. a CORE tier might grant 50 premium daily + no interstitials + a 6h offline cap).
 
 **Fail-loud rules.**

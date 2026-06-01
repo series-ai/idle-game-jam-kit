@@ -20,7 +20,7 @@ export interface GeneratorDef {
   scene?: { x: number; y: number };
   /** Soft-currency cost of the first level. */
   baseCost: number;
-  /** Geometric cost growth per level (1.07–1.15 per idle-design rule 3). */
+  /** Geometric cost growth per level (1.07–1.15). */
   costMultiplier: number;
   /** Units/sec produced at level 1. */
   baseRate: number;
@@ -30,7 +30,7 @@ export interface GeneratorDef {
   managerHireCost: number;
   /** Manager display name (cosmetic). Defaults to "<name> Manager". */
   managerName?: string;
-  /** Cosmetic star rating 1–5 (docs/idle-design.md rule 12 — never a stat boost). */
+  /** Cosmetic star rating 1–5 — never a stat boost. */
   managerStars?: number;
 }
 

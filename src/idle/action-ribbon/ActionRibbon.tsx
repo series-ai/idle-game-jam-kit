@@ -1,5 +1,5 @@
 /**
- * ActionRibbon — the 3-slot "what next?" CTA bar (docs/idle-design.md rule 1).
+ * ActionRibbon — the 3-slot "what next?" CTA bar.
  *
  * Reads the live game state, ranks suggestions via suggestActions, and renders
  * up to three tappable slots. Buy and hire execute directly; the prestige slot

@@ -1,6 +1,6 @@
 /**
- * DailyGiftSheet — streak-FREE 7-day rotating calendar (docs/idle-design.md
- * rule 8). Today is highlighted; missed days never reset anything. No streak
+ * DailyGiftSheet — streak-FREE 7-day rotating calendar.
+ * Today is highlighted; missed days never reset anything. No streak
  * counter, by design. Copy is forward-looking ("come back tomorrow"), never
  * loss-framed ("don't lose your streak").
  *

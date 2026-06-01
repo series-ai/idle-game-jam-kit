@@ -1,6 +1,6 @@
 /**
- * WelcomeBackModal — the offline-accrual claim moment (docs/idle-design.md
- * rule 6), the most-fired moment in the genre per session.
+ * WelcomeBackModal — the offline-accrual claim moment,
+ * the most-fired moment in the genre per session.
  *
  * Presentational: the container computes the offline result (calculateOffline
  * progress, server-anchored) and passes the gain in. Positive framing only —

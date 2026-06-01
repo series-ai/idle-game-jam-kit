@@ -5,7 +5,7 @@
  * reskins the whole kit by overriding the CSS custom properties (defined in
  * the demo theme) rather than editing component files. Each token falls back
  * to a neutral default when the property isn't set — the kit is theme-agnostic
- * (docs/idle-design.md: Flexible Baseline renderer).
+ * (Flexible Baseline renderer).
  */
 export const tokens = {
   colorSoft: 'var(--kit-color-soft, #f5c542)',

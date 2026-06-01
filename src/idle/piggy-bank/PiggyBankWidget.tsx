@@ -1,5 +1,5 @@
 /**
- * PiggyBankWidget — compact accumulator display (docs/idle-design.md rule 10).
+ * PiggyBankWidget — compact accumulator display.
  *
  * Shows the fill bar and accumulated premium. Once past the break threshold the
  * Break CTA enables. Breaking is the kit's 10x premium on-ramp: it spends

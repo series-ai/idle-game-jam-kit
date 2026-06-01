@@ -13,7 +13,7 @@
  * silently when `isLocalNotificationsEnabled()` is false. Enabling notifications
  * happens only through the explicit Settings toggle ({@link setNotificationsEnabled}).
  *
- * Copy rule (docs/idle-design.md rule 6): positive framing only. The default
+ * Copy rule: positive framing only. The default
  * templates below are positive-framed; the wrapper does not enforce framing on
  * creator overrides (that's a review-checklist concern).
  */

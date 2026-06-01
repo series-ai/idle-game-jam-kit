@@ -1,5 +1,5 @@
 /**
- * Daily gift — streak-FREE (docs/idle-design.md rule 8).
+ * Daily gift — streak-FREE.
  *
  * A 7-day rotating calendar. "Today" is a UTC day index; the reward is keyed by
  * day index modulo 7. Missing days never resets anything — the calendar just

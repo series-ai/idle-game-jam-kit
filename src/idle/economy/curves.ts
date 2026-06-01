@@ -3,7 +3,7 @@
  * ribbon's ROI suggestions.
  *
  * Cost grows geometrically: cost(L) = floor(baseCost × multiplier^L), with the
- * multiplier defaulting to 1.15 (range 1.07–1.15 per docs/idle-design.md rule 3).
+ * multiplier defaulting to 1.15 (range 1.07–1.15).
  * Bulk totals and max-affordable use the closed-form geometric sum so the two
  * stay mutually consistent (the Max button's count always matches its quoted
  * cost).

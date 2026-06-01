@@ -1,6 +1,6 @@
 /**
- * PrestigeCutscene — the required first-prestige narrative beat (docs/idle-design
- * rule 5). A numeric reset feels punitive; a story-card reset is a milestone.
+ * PrestigeCutscene — the required first-prestige narrative beat.
+ * A numeric reset feels punitive; a story-card reset is a milestone.
  *
  * The kit ships a Generic Mentor default so the clone-to-playable target is
  * reachable; creators override `storyCard` per theme. After the first prestige

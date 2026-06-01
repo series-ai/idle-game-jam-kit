@@ -1,6 +1,6 @@
 /**
- * CurrencyHud — the persistent three-currency display (docs/idle-design.md
- * rule 2). One pill each for soft / premium / prestige, big-number formatted.
+ * CurrencyHud — the persistent three-currency display.
+ * One pill each for soft / premium / prestige, big-number formatted.
  * Renders only the currencies the kit ships; there is no room for a fourth.
  */
 import { useGame } from '../game/GameContext';
