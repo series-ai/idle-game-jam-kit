@@ -1,5 +1,5 @@
 /**
- * FlybyTarget — the drifting reward target (docs/idle-design.md rule 7).
+ * FlybyTarget — the drifting reward target.
  * Tap for the 1× reward; an optional rewarded-ad CTA grants 10×. Untouched, the
  * scheduler (FlybyLayer) removes it after its lifespan with no penalty.
  */

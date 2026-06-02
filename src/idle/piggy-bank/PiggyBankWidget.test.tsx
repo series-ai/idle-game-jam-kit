@@ -10,6 +10,10 @@ vi.mock('../../services/iap', () => ({
   purchaseProduct: vi.fn(async () => ({ outcome: 'success' })),
 }));
 
+// piggyBank is off by default in kit.config now; force its flag on so this test
+// exercises the component, not the global config.
+vi.mock('../../kit.config', () => ({ isModuleEnabled: () => true }));
+
 const purchaseProductMock = vi.mocked(purchaseProduct);
 
 const DEFS: GeneratorDef[] = [

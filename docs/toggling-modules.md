@@ -1,6 +1,6 @@
 # Toggling Modules
 
-How to turn the kit's idle modules on and off.
+The optional idle modules ship off by default. Turn one on to use it, or off to drop one you don't want.
 
 `src/kit.config.ts` is the **declared source of truth** for which modules your game runs. It holds the flags, a dependency graph, and a boot-time validator that fails loud on an impossible combination.
 
@@ -8,16 +8,19 @@ How to turn the kit's idle modules on and off.
 // src/kit.config.ts
 export const kitConfig = {
   modules: {
+    // Wired by the skeleton — on by default.
     bigNumber: true,
-    currency: true,           // load-bearing — most others depend on this
+    currency: true,           // most other modules depend on this
     offlineProgress: true,
-    actionRibbon: true,
-    prestige: true,
-    piggyBank: true,
-    flyby: true,
-    dailyGift: true,
-    managerCards: true,
-    decisionWindow: false,    // off by default — a D7+ retention add
+    // Optional parts — off by default. Flip one to true and mount its
+    // component to use it.
+    actionRibbon: false,
+    prestige: false,
+    piggyBank: false,
+    flyby: false,
+    dailyGift: false,
+    managerCards: false,
+    decisionWindow: false,
   },
 } as const;
 ```
@@ -34,6 +37,12 @@ if (isModuleEnabled('piggyBank')) { /* render your widget */ }
 
 ---
 
+## Use an optional part
+
+The optional modules ship off, so `isModuleEnabled('prestige')` returns `false` and the component renders nothing even if you mount it. To use one: set its flag to `true` in `src/kit.config.ts` and mount its component (the [`primitives-guide.md`](primitives-guide.md) catalog lists them). The dependency validator will tell you if it needs another module turned on too.
+
+---
+
 ## How to turn a module off
 
 Each toggleable module reads its own flag and self-disables, so flipping a flag is enough to hide it. There are two ways to turn one off, depending on whether you might want it back.
@@ -42,7 +51,7 @@ Each toggleable module reads its own flag and self-disables, so flipping a flag 
 
 1. Delete `src/idle/piggy-bank/`.
 2. Remove `piggyBank` from `src/kit.config.ts` (and `MODULE_DEPENDENCIES` in `src/lib/kit-runtime.ts`).
-3. Remove any imports of `src/idle/piggy-bank/*` from `src/demo/*` (if you're keeping the demo).
+3. Remove any imports of `src/idle/piggy-bank/*` from your own code (if you wired the module into your game).
 4. Run `npm run typecheck` to catch dangling references.
 
 Best for: "I will never use this and want it gone."
@@ -56,7 +65,7 @@ Set the flag to `false`:
 piggyBank: false,
 ```
 
-The module's UI stops rendering immediately — no wrapping, no other edits, because the kit's modules self-gate on their flag. Flip it back to restore it. The module file stays in the bundle, and because the gate lives inside the component it holds wherever you mount that component, so it survives a reskin.
+The module's UI stops rendering right away. You don't need to wrap it or edit anything else, because the kit's modules check their own flag. Flip it back to restore it. The module file stays in the bundle. The flag check lives inside the component, so it keeps working wherever you mount that component.
 
 The toggleable modules are `piggyBank`, `dailyGift`, `managerCards`, `flyby`, `actionRibbon`, `prestige`, and `offlineProgress` (disabling the last also skips offline accrual and its `offline_cap_overflow` analytics). `currency` and `bigNumber` are the core loop and have no off switch. `decisionWindow` is logic-only: the kit ships a `decisionWindowOpen()` helper (`src/idle/decision-window/decision.ts`) but no UI, so its flag gates a feature you build yourself. For your *own* components, gate them the way the kit does: `{isModuleEnabled('piggyBank') && <MyWidget />}`.
 
@@ -91,7 +100,7 @@ KitConfigError: Invalid kit.config.ts module flags — 1 dependency conflict(s):
     Fix one of: set modules.currency = true, or set modules.piggyBank = false.
 ```
 
-Why fail loud instead of cascade-disable: cascade-disable hides what you actually got. Failing loud makes the intent-vs-configuration mismatch visible immediately. (This rationale is rule-grade — see the "cascading silent feature disable" antipattern in [`idle-design.md`](idle-design.md).)
+Why fail loud instead of cascade-disable: a silent cascade-disable hides what you actually got. Failing loud makes the mismatch between what you declared and what would run visible right away, so you fix the config instead of shipping a game that's quietly missing a feature.
 
 ## Where the dependency graph lives
 

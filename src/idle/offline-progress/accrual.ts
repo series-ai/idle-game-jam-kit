@@ -1,5 +1,5 @@
 /**
- * Offline accrual math (docs/idle-design.md rule 6).
+ * Offline accrual math.
  *
  * On resume, automated generators "kept running" while the player was away — up
  * to a cap (default 4h unboosted, 24h after a rewarded-ad boost). Only automated

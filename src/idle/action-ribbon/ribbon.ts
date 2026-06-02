@@ -1,5 +1,5 @@
 /**
- * Action Ribbon ranking (docs/idle-design.md rule 1).
+ * Action Ribbon ranking.
  *
  * The ribbon collapses "what should I do next?" into up to three high-value
  * suggestions so a session stays under the 4-minute ceiling. Priority:

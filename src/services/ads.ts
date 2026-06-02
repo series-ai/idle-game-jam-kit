@@ -1,7 +1,7 @@
 /**
  * ADS service — rewarded-only, by design.
  *
- * Contract: docs/sdk-wiring.md § ADS and docs/idle-design.md rule 10 (AdCap 2026).
+ * Contract: docs/sdk-wiring.md § ADS. Rewarded ads only — forced ads damage trust.
  * The kit exposes exactly two primitives plus the placement type. There is NO
  * interstitial export here. `RundotGameAPI.ads.showInterstitialAd` exists in the
  * SDK; a creator who wants forced ads has to edit this file to wrap it — making

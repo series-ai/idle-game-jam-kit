@@ -3,8 +3,8 @@
  *
  * This is the cross-cutting test for the self-gating mechanism (every toggleable
  * module reads isModuleEnabled and self-disables). The "flag on -> renders"
- * direction is covered by each module's own component test, which runs against
- * the real config where flags default true.
+ * direction is covered by each module's own component test, which mocks
+ * isModuleEnabled to true (most modules' real flags are off by default).
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, act } from '@testing-library/react';

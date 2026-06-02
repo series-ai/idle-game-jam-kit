@@ -108,7 +108,7 @@ function TuneTab() {
   const exportText = () => {
     const generators = defs.map((d) => ({ ...d }));
     const block =
-      `// Paste into src/demo/content/generators.ts\n` +
+      `// Paste into your generator content file\n` +
       `export const GENERATORS = ${JSON.stringify(generators, null, 2)} as const;\n\n` +
       `// Global tuning (offline cap, prestige formula, piggy capacity, soft cap):\n` +
       JSON.stringify({ ...tuning, softCap }, null, 2);

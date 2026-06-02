@@ -2,7 +2,7 @@
  * Big-number presentation formatter.
  *
  * Idle players read *velocity*, not digits — so currency renders as
- * K / M / B / T / Aa / Ab / Ac ... (see docs/idle-design.md rule 9). This is the
+ * K / M / B / T / Aa / Ab / Ac ... This is the
  * kit-owned presentation layer; arithmetic at extreme scale can delegate to the
  * SDK (src/services/bignumbers.ts wraps RundotGameAPI.numbers).
  *

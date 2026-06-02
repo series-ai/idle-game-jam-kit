@@ -1,5 +1,5 @@
 /**
- * Prestige math (docs/idle-design.md rule 5).
+ * Prestige math.
  *
  * Prestige currency is a permanent multiplier substrate earned by soft-resetting
  * a run. The default formulas are the genre canon; creators tune them per game.

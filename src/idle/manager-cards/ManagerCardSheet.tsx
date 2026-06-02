@@ -1,5 +1,5 @@
 /**
- * ManagerCardSheet — the manager collection (docs/idle-design.md rule 12).
+ * ManagerCardSheet — the manager collection.
  *
  * One card per generator. Hiring grants automation (binary — never a rarity
  * stat boost). Star ratings and names are purely cosmetic identity signals;
