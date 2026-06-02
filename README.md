@@ -1,6 +1,6 @@
 # Idle Game Jam Kit
 
-This kit does the hard Run.Game SDK plumbing for an idle game so you can spend your time building the game. Saving, offline progress measured against server time, in-app purchases, rewarded ads, and analytics are already wired through tested service wrappers. What you build on top is yours. The value here is the SDK wiring, not a theme or a set of rules.
+A starter kit for building idle games on Run.Game. The SDK integration is done for you: saving, offline progress, in-app purchases, rewarded ads, and analytics. You focus on building your game.
 
 ---
 
@@ -103,12 +103,6 @@ This kit is built for weekend jams and quick prototypes, so a few choices are de
 - **Numbers are float64**, not arbitrary-precision. That's plenty of headroom for a jam-length game.
 
 Everything is yours to extend. The architecture keeps the swaps above localized, not rewrites.
-
----
-
-## The idle genre
-
-The kit's defaults follow a few common idle-game patterns, but they're conventions, not requirements. If you want a quick read on the genre and a list of games to go play, see [`docs/idle-genre.md`](docs/idle-genre.md). It's optional.
 
 ---
 
