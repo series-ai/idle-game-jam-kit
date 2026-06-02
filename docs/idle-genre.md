@@ -1,7 +1,5 @@
 # The idle genre (optional reading)
 
-This note is optional. The kit ships the plumbing; the game design is yours. If you want a sense of the genre before you build, this is a starting point, not a spec.
-
 An idle game is one where the numbers grow while you're away. You check in, spend what you earned, watch the production rate climb, and close the tab again.
 
 ## Go play a few
@@ -24,4 +22,4 @@ Break any of these - plenty of good idle games do.
 - Big numbers read as velocity, not digits. The kit formats them K/M/B/T.
 - The fun is the climb. Most idle design decisions are about pacing how fast the numbers grow.
 
-This is a starting point, not a spec. The kit ships the plumbing; the game design is yours.
+The kit ships the plumbing. The game design is up to you.

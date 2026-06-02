@@ -28,7 +28,7 @@ rundot init
 npm run dev
 ```
 
-`npm run dev` opens the URL the CLI prints. It boots a two-tab skeleton: a minimal idle clicker that runs the loop, and an SDK smoke-test panel that shows the service wrappers working. That skeleton is scaffolding to replace, not a finished game.
+`npm run dev` opens the URL the CLI prints. It boots a two-tab skeleton: a minimal idle clicker that runs the loop, and an SDK smoke-test panel that shows the service wrappers working. That skeleton is a starting point to replace with your own game.
 
 When your game is ready, ship it:
 
@@ -102,13 +102,13 @@ This kit is built for weekend jams and quick prototypes, so a few choices are de
 - **Production runs on the client.** Generators produce while the game is open, and the kit fills in what you earned while away using timestamp math against server time. There are no per-building server timers.
 - **Numbers are float64**, not arbitrary-precision. That's plenty of headroom for a jam-length game.
 
-Everything is yours to extend. The architecture keeps the swaps above localized, not rewrites.
+The swaps above are localized changes you can make later when you need them.
 
 ---
 
 ## AI-assisted building
 
-Building with Claude Code, Cursor, Gemini, or another coding agent? The repo ships agent-orientation files — [`AGENTS.md`](AGENTS.md) (plus [`CLAUDE.md`](CLAUDE.md) and [`GEMINI.md`](GEMINI.md)) — that point your assistant at the architecture and the SDK doc index so it helps you build your game instead of fighting the kit's conventions.
+Building with Claude Code, Cursor, Gemini, or another coding agent? The repo ships agent-orientation files — [`AGENTS.md`](AGENTS.md) (plus [`CLAUDE.md`](CLAUDE.md) and [`GEMINI.md`](GEMINI.md)) — that point your assistant at the architecture and the SDK doc index so it can help you build your game.
 
 ---
 

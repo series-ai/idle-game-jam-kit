@@ -3,7 +3,7 @@ import type { GeneratorDef } from '../idle/game/types';
 
 /**
  * The skeleton's one generator. Generic placeholder naming on purpose — this is
- * scaffolding to replace, not a themed game. baseCost == STARTING_SOFT (50) so
+ * a placeholder to replace with your own content. baseCost == STARTING_SOFT (50) so
  * the first buy is immediately affordable; managerHireCost is low so a player can
  * automate quickly and see offline accrual in the welcome-back modal.
  */

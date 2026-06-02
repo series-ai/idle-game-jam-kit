@@ -13,7 +13,7 @@ You're helping a creator build an idle game on the **Idle Game Jam Kit**, a Run.
 4. **[`docs/primitives-guide.md`](docs/primitives-guide.md)** — the catalog of the parts bin (`src/idle/*`) and how to wire pieces into your game.
 5. **[`src/idle/README.md`](src/idle/README.md)** — module-by-module implementation index.
 6. **`.rundot-docs/`** — the Rundot SDK reference, regenerated on `npm install`. Read the doc for any SDK surface before writing code against it (see the agents-index above).
-7. **[`docs/idle-genre.md`](docs/idle-genre.md)** (optional) — a short note on the idle genre with games worth playing. Background, not a rulebook.
+7. **[`docs/idle-genre.md`](docs/idle-genre.md)** (optional) — a short note on the idle genre with games worth playing.
 
 ## Project conventions (keep these intact)
 

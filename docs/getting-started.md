@@ -2,7 +2,7 @@
 
 Clone the kit, boot it, and build your own idle game on top of it.
 
-The kit does the hard Run.Game SDK work for you: saving, offline progress against server time, in-app purchases, and rewarded ads. `npm run dev` boots a two-tab skeleton: a minimal idle clicker (one generator you can buy, collect, and automate) and an SDK panel that exercises the service wrappers so you can see the plumbing working. The skeleton is scaffolding to replace, not a finished game.
+The kit wires up the Run.Game SDK for you: saving, offline progress against server time, in-app purchases, and rewarded ads. `npm run dev` boots a two-tab skeleton: a minimal idle clicker (one generator you can buy, collect, and automate) and an SDK panel that exercises the service wrappers so you can see them working. The skeleton is a starting point to replace with your own game.
 
 ---
 
@@ -72,7 +72,7 @@ Builds and uploads to your Rundot project. The CLI prints a share URL when done.
 
 ## Building with an AI assistant
 
-If you're coding with Claude Code, Cursor, Gemini, or another agent, the repo ships orientation files — [`../AGENTS.md`](../AGENTS.md), [`../CLAUDE.md`](../CLAUDE.md), [`../GEMINI.md`](../GEMINI.md) — that point your assistant at the architecture, the SDK doc index, and the optional genre note. Start your assistant by having it read `AGENTS.md`; it'll then know the three-layer rule, the feature-flag pattern, and where the SDK reference lives, so it builds *your* game instead of fighting the kit's conventions.
+If you're coding with Claude Code, Cursor, Gemini, or another agent, the repo ships orientation files — [`../AGENTS.md`](../AGENTS.md), [`../CLAUDE.md`](../CLAUDE.md), [`../GEMINI.md`](../GEMINI.md) — that point your assistant at the architecture, the SDK doc index, and the optional genre note. Start your assistant by having it read `AGENTS.md`; it'll then know the three-layer rule, the feature-flag pattern, and where the SDK reference lives, so it can help you build *your* game.
 
 ---
 
