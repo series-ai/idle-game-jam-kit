@@ -1,4 +1,8 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+
+// dailyGift is off by default in kit.config now; force its flag on so this test
+// exercises the component, not the global config.
+vi.mock('../../kit.config', () => ({ isModuleEnabled: () => true }));
 import { render, screen, fireEvent } from '@testing-library/react';
 import { GameProvider } from '../game/GameContext';
 import { createGameStore } from '../game/store';

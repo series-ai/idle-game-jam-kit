@@ -13,10 +13,12 @@ describe('kitConfig', () => {
     expect(() => validateKitConfig(kitConfig.modules)).not.toThrow();
   });
 
-  it('defaults decisionWindow off and the core loop on', () => {
-    expect(kitConfig.modules.decisionWindow).toBe(false);
-    expect(kitConfig.modules.currency).toBe(true);
+  it('defaults the core loop on and the optional parts off', () => {
     expect(kitConfig.modules.bigNumber).toBe(true);
-    expect(kitConfig.modules.prestige).toBe(true);
+    expect(kitConfig.modules.currency).toBe(true);
+    expect(kitConfig.modules.offlineProgress).toBe(true);
+    expect(kitConfig.modules.prestige).toBe(false);
+    expect(kitConfig.modules.piggyBank).toBe(false);
+    expect(kitConfig.modules.decisionWindow).toBe(false);
   });
 });

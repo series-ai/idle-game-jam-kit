@@ -20,16 +20,21 @@ export interface KitConfig {
 
 export const kitConfig = {
   modules: {
+    // Wired by the skeleton, so they ship on: currency (and its bigNumber
+    // dependency) plus the offline-progress welcome-back modal.
     bigNumber: true,
     currency: true, // load-bearing — most other modules depend on this
     offlineProgress: true,
-    actionRibbon: true,
-    prestige: true,
-    piggyBank: true,
-    flyby: true,
-    dailyGift: true,
-    managerCards: true,
-    decisionWindow: false, // off by default — D7+ retention add
+    // Optional parts, off by default. To use one, flip it to true and mount its
+    // component (see docs/primitives-guide.md). The code stays in src/idle/*
+    // either way; the flag only gates rendering.
+    actionRibbon: false,
+    prestige: false,
+    piggyBank: false,
+    flyby: false,
+    dailyGift: false,
+    managerCards: false,
+    decisionWindow: false,
   },
 } as const satisfies KitConfig;
 

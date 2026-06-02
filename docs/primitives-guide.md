@@ -114,10 +114,11 @@ If you're building custom UI, the math modules are dependency-free and testable:
 `big-number/format`, `economy/curves`, `prestige/formulas`, `offline-progress/accrual`,
 `currency/ledger`, `piggy-bank/piggy`, `daily-gift/calendar`.
 
-## 5. Turn off modules you don't want
+## 5. Turn on the modules you want
 
-Flip flags in `src/kit.config.ts` and respect the dependency graph. See
-[`toggling-modules.md`](toggling-modules.md). The boot validator throws on conflicts.
+The optional modules ship off in `src/kit.config.ts`. To use one, set its flag to
+`true` and mount its component. Respect the dependency graph — the boot validator
+throws on conflicts. See [`toggling-modules.md`](toggling-modules.md).
 
 ---
 

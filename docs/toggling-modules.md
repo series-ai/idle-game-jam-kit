@@ -1,6 +1,6 @@
 # Toggling Modules
 
-How to turn off the parts of the idle parts bin you're not using.
+The optional idle modules ship off by default. Turn one on to use it, or off to drop one you don't want.
 
 `src/kit.config.ts` is the **declared source of truth** for which modules your game runs. It holds the flags, a dependency graph, and a boot-time validator that fails loud on an impossible combination.
 
@@ -8,16 +8,19 @@ How to turn off the parts of the idle parts bin you're not using.
 // src/kit.config.ts
 export const kitConfig = {
   modules: {
+    // Wired by the skeleton — on by default.
     bigNumber: true,
     currency: true,           // most other modules depend on this
     offlineProgress: true,
-    actionRibbon: true,
-    prestige: true,
-    piggyBank: true,
-    flyby: true,
-    dailyGift: true,
-    managerCards: true,
-    decisionWindow: false,    // off by default — a D7+ retention add
+    // Optional parts — off by default. Flip one to true and mount its
+    // component to use it.
+    actionRibbon: false,
+    prestige: false,
+    piggyBank: false,
+    flyby: false,
+    dailyGift: false,
+    managerCards: false,
+    decisionWindow: false,
   },
 } as const;
 ```
@@ -31,6 +34,12 @@ import { isModuleEnabled } from './kit.config';
 
 if (isModuleEnabled('piggyBank')) { /* render your widget */ }
 ```
+
+---
+
+## Use an optional part
+
+The optional modules ship off, so `isModuleEnabled('prestige')` returns `false` and the component renders nothing even if you mount it. To use one: set its flag to `true` in `src/kit.config.ts` and mount its component (the [`primitives-guide.md`](primitives-guide.md) catalog lists them). The dependency validator will tell you if it needs another module turned on too.
 
 ---
 
