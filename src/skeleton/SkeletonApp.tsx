@@ -10,6 +10,7 @@ import { GameProvider } from '../idle/game/GameContext';
 import { useGameRuntime } from '../idle/game/useGameRuntime';
 import { WelcomeBackModal } from '../idle/offline-progress/WelcomeBackModal';
 import { isRewardedAdReady, presentRewardedAd } from '../services/ads';
+import { getSafeArea, type SafeAreaInsets } from '../services/environment';
 import { tokens } from '../idle/ui/tokens';
 import '../idle/ui/kit.css';
 import { SKELETON_GENERATOR } from './content';
@@ -26,6 +27,11 @@ export function SkeletonApp() {
   const storeRef = useRef<GameStoreApi | null>(null);
   if (storeRef.current === null) storeRef.current = createGameStore([SKELETON_GENERATOR]);
   const store = storeRef.current;
+
+  // Host chrome + notch insets, read once (stable for the portrait session).
+  const safeAreaRef = useRef<SafeAreaInsets | null>(null);
+  if (safeAreaRef.current === null) safeAreaRef.current = getSafeArea();
+  const safeArea = safeAreaRef.current;
 
   const { offline, dismissOffline } = useGameRuntime(store);
   const [adReady, setAdReady] = useState(false);
@@ -46,12 +52,20 @@ export function SkeletonApp() {
 
   return (
     <GameProvider store={store}>
-      <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
-        <div style={{ flex: 1, minHeight: 0 }}>
+      <div className="kit-app-shell" style={{ display: 'flex', flexDirection: 'column' }}>
+        <div
+          style={{
+            flex: 1,
+            minHeight: 0,
+            overflowY: 'auto',
+            WebkitOverflowScrolling: 'touch',
+            paddingTop: safeArea.top,
+          }}
+        >
           {tab === 'game' ? <GameTab /> : <SdkPanelTab />}
         </div>
 
-        <nav style={{ display: 'flex', background: tokens.colorSurface, borderTop: `1px solid ${tokens.colorSurfaceAlt}` }}>
+        <nav style={{ display: 'flex', background: tokens.colorSurface, borderTop: `1px solid ${tokens.colorSurfaceAlt}`, paddingBottom: safeArea.bottom }}>
           {TABS.map((t) => (
             <button
               key={t.id}

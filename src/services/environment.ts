@@ -68,6 +68,28 @@ export function resetDeviceCache(): void {
   cachedDevice = null;
 }
 
+/** Safe-area insets (host chrome + device notches), per `system.getSafeArea`. */
+export type SafeAreaInsets = ReturnType<typeof RundotGameAPI.system.getSafeArea>;
+
+/**
+ * Safe-area padding the layout must respect to clear host chrome
+ * (toolbar / feedHeader) and device notches. The host renders the game in a
+ * viewport smaller than `100vh`; read this and pad your root so bottom UI (the
+ * skeleton's tab bar) isn't pushed under the chrome or below the visible area.
+ *
+ * Safe default: all-zero insets, so a failed read just means no extra padding —
+ * never a crash or hidden UI. Synchronous, matching the SDK; the host keeps the
+ * value current across rotation.
+ */
+export function getSafeArea(): SafeAreaInsets {
+  try {
+    return RundotGameAPI.system.getSafeArea();
+  } catch (err) {
+    console.warn('[kit/sdk] environment:getSafeArea:', err);
+    return { top: 0, right: 0, bottom: 0, left: 0 };
+  }
+}
+
 /**
  * The player's role within this game. Safe default: `'none'` (least privilege)
  * on any error, so a failed role check never grants debug access.
