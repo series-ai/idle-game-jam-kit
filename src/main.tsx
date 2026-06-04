@@ -3,6 +3,7 @@
 // rather than failing only in the test suite. Kept first so it runs before
 // anything else initializes. See docs/toggling-modules.md.
 import './kit.config';
+import './index.css';
 import { StrictMode } from 'react';
 import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';

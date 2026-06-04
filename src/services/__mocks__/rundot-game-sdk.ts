@@ -191,6 +191,7 @@ function buildMock() {
       })),
       isMobile: vi.fn(() => false),
       isWeb: vi.fn(() => true),
+      getSafeArea: vi.fn(() => ({ top: 0, right: 0, bottom: 0, left: 0 })),
     },
 
     app: {

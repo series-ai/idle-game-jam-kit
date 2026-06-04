@@ -21,7 +21,7 @@ The kit pre-wires the core loop and ships ready-to-use wrappers for the rest. Ev
 | Storage | `storage.ts` | **Live** — save / load |
 | Time | `time.ts` | **Live** — server-time anchor |
 | Lifecycles | `lifecycles.ts` | **Live** — pause / resume / save hooks |
-| Environment | `environment.ts` | **Live** — debug-console gate |
+| Environment | `environment.ts` | **Live** — debug-console gate + safe-area insets on the skeleton root |
 | Analytics | `analytics.ts` | **Live** — service always on; events emit where a moment is wired |
 | Purchases (IAP) | `iap.ts` | **Live** — shop: RunBucks→premium converter, piggy break, premium-priced goods |
 | Ads (rewarded) | `ads.ts` | **Live (partial)** — the offline 2× boost placement is wired; the other four are defined but not triggered |
@@ -460,6 +460,7 @@ See [`ANALYTICS.md`](../.rundot-docs/rundot-developer-platform/api/ANALYTICS.md)
 - `isDev(): boolean` — wraps `system.getEnvironment().isDevelopment`. Used to gate the debug console.
 - `isMobile()`, `isWeb()` — pass-throughs.
 - `getDevice(): DeviceInfo` — pass-through, cached on app launch (the SDK guidance: device info doesn't change during a session).
+- `getSafeArea(): SafeAreaInsets` — wraps `system.getSafeArea()` ([`SAFE_AREA.md`](../.rundot-docs/rundot-developer-platform/api/SAFE_AREA.md)). Returns the host-chrome + notch insets. The skeleton root (`src/skeleton/SkeletonApp.tsx`) pads its scroll area by `top` and its tab bar by `bottom` so bottom UI clears the host chrome. Safe default: all-zero insets on a failed read.
 - `getMyRole(): Promise<'owner' | 'editor' | 'none'>` — wraps `RundotGameAPI.app.getMyRole()`. Used as a **secondary** debug-console gate so creators can access the debug tools in production builds without exposing them to players.
 
 **Debug console gating.** Two-stage:
@@ -489,7 +490,7 @@ The kit deliberately does not pre-wire these surfaces. Creators can add them by 
 | `UGC` | User-generated content isn't part of the core idle loop. Creators add for level-editor or custom-content features. |
 | `VIDEO`, `HAPTICS`, `IN_APP_MESSAGING` | Creator-elective. Wire as needed; not load-bearing for the genre. |
 | `ASSETS`, `SHARED_ASSETS`, `EMBEDDED_LIBRARIES` | Asset / library plumbing — handled by the kit's Vite build, not via SDK calls. |
-| `PRELOADER`, `SAFE_AREA`, `NAVIGATION` | Platform / UI infrastructure — the kit's scaffold handles these via component patterns, not via service wrappers. |
+| `PRELOADER`, `NAVIGATION` | Platform / UI infrastructure — the kit's scaffold handles these via component patterns, not via service wrappers. (`SAFE_AREA` is wired — see ENVIRONMENT's `getSafeArea()`.) |
 | `PROFILE` | Read via `RundotGameAPI.getProfile()` directly in `ProfileScreen` — single call, no wrapper needed. The kit does not mirror player identity into game state. |
 | `CONTEXT` | Read via `RundotGameAPI.context.{launchParams, shareParams, notificationParams}` directly in `App.tsx` boot path. Single call site, no wrapper needed. |
 | `LOGGING` | Use `RundotGameAPI.log()` directly — the kit's wrapper would add no value. (Wrap with `.catch(() => {})` per the SDK guidance.) |

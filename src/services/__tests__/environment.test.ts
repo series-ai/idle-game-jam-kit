@@ -9,6 +9,7 @@ import {
   isWeb,
   getDevice,
   resetDeviceCache,
+  getSafeArea,
   getMyRole,
   canSeeDebugConsole,
 } from '../environment';
@@ -62,6 +63,20 @@ describe('getDevice', () => {
       throw new Error('x');
     });
     expect(getDevice()).toBeNull();
+  });
+});
+
+describe('getSafeArea', () => {
+  it('passes through the SDK insets', () => {
+    RundotGameAPI.system.getSafeArea.mockReturnValueOnce({ top: 44, right: 0, bottom: 34, left: 0 });
+    expect(getSafeArea()).toEqual({ top: 44, right: 0, bottom: 34, left: 0 });
+  });
+
+  it('returns zero insets (safe default) when the SDK call throws', () => {
+    RundotGameAPI.system.getSafeArea.mockImplementationOnce(() => {
+      throw new Error('not initialized');
+    });
+    expect(getSafeArea()).toEqual({ top: 0, right: 0, bottom: 0, left: 0 });
   });
 });
 
