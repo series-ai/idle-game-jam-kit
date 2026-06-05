@@ -32,6 +32,17 @@ You're helping a creator build an idle game on the **Idle Game Jam Kit**, a Run.
 
 Don't hand-balance numbers blind. The kit ships a live tuning console (`src/dev/IdleDebugConsole.tsx`): Profile → "Open Debug Console" → **Tune** tab edits every generator's cost/rate/multiplier and the global knobs against the running game, with an **Export tuned config** button. Point the creator there, and sanity-check pacing against the running game (e.g. the first manager affordable within a few minutes, a reachable first prestige).
 
+## Before you deploy
+
+The game jam kit requires **RUN.game CLI version 7.6.0 or newer** to deploy. Before running `rundot deploy`, check the installed version and update if it's below 7.6.0:
+
+```bash
+rundot --version   # must be >= 7.6.0
+rundot update      # run if older, then re-check
+```
+
+Deploying on an older CLI is not supported for the jam kit — update first. CLI install one-liners and the full deploy guide are in [`.rundot-docs/rundot-developer-platform/getting-started.md`](.rundot-docs/rundot-developer-platform/getting-started.md) and [`.rundot-docs/rundot-developer-platform/deploying-your-game.md`](.rundot-docs/rundot-developer-platform/deploying-your-game.md).
+
 ## Harness-specific notes
 
 - **Claude Code:** [`CLAUDE.md`](CLAUDE.md).
