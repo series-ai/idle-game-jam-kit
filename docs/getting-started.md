@@ -62,6 +62,8 @@ To understand the kit before changing it:
 
 ## Deploying
 
+The skeleton's **SDK** tab is a developer diagnostic, not a player-facing surface. The kit gates it on `isDev()`, so it never shows in a deployed build — you don't have to do anything to keep it away from players. To drop it from the bundle entirely, remove the `sdk` entry from the `ALL_TABS` array and the `<SdkPanelTab />` branch in [`../src/skeleton/SkeletonApp.tsx`](../src/skeleton/SkeletonApp.tsx), then delete `SdkPanelTab.tsx`. Replacing the skeleton with your own game removes it too.
+
 ```bash
 rundot deploy
 ```

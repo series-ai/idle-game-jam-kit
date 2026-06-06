@@ -10,7 +10,7 @@ import { GameProvider } from '../idle/game/GameContext';
 import { useGameRuntime } from '../idle/game/useGameRuntime';
 import { WelcomeBackModal } from '../idle/offline-progress/WelcomeBackModal';
 import { isRewardedAdReady, presentRewardedAd } from '../services/ads';
-import { getSafeArea, type SafeAreaInsets } from '../services/environment';
+import { getSafeArea, isDev, type SafeAreaInsets } from '../services/environment';
 import { tokens } from '../idle/ui/tokens';
 import '../idle/ui/kit.css';
 import { SKELETON_GENERATOR } from './content';
@@ -18,7 +18,7 @@ import { GameTab } from './GameTab';
 import { SdkPanelTab } from './SdkPanelTab';
 
 type TabId = 'game' | 'sdk';
-const TABS: { id: TabId; label: string; icon: string }[] = [
+const ALL_TABS: { id: TabId; label: string; icon: string }[] = [
   { id: 'game', label: 'Game', icon: '⚙️' },
   { id: 'sdk', label: 'SDK', icon: '🔌' },
 ];
@@ -36,6 +36,12 @@ export function SkeletonApp() {
   const { offline, dismissOffline } = useGameRuntime(store);
   const [adReady, setAdReady] = useState(false);
   const [tab, setTab] = useState<TabId>('game');
+
+  // The SDK smoke-test panel is a dev-only diagnostic (server-time deltas, ad
+  // debug, clear-save). isDev() is false in a deployed build, so the tab never
+  // reaches players even if a creator forgets to delete it before shipping.
+  const showSdkTab = isDev();
+  const tabs = showSdkTab ? ALL_TABS : ALL_TABS.filter((t) => t.id !== 'sdk');
 
   useEffect(() => {
     isRewardedAdReady('offline_boost_2x').then(setAdReady).catch(() => setAdReady(false));
@@ -62,11 +68,11 @@ export function SkeletonApp() {
             paddingTop: safeArea.top,
           }}
         >
-          {tab === 'game' ? <GameTab /> : <SdkPanelTab />}
+          {tab === 'sdk' && showSdkTab ? <SdkPanelTab /> : <GameTab />}
         </div>
 
         <nav style={{ display: 'flex', background: tokens.colorSurface, borderTop: `1px solid ${tokens.colorSurfaceAlt}`, paddingBottom: safeArea.bottom }}>
-          {TABS.map((t) => (
+          {tabs.map((t) => (
             <button
               key={t.id}
               onClick={() => setTab(t.id)}

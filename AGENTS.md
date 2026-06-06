@@ -34,7 +34,9 @@ Don't hand-balance numbers blind. The kit ships a live tuning console (`src/dev/
 
 ## Before you deploy
 
-The game jam kit requires **RUN.game CLI version 7.6.0 or newer** to deploy. Before running `rundot deploy`, check the installed version and update if it's below 7.6.0:
+**The SDK smoke-test panel is dev-only.** The skeleton's second tab — the **SDK** tab, rendered by [`src/skeleton/SdkPanelTab.tsx`](src/skeleton/SdkPanelTab.tsx) — is a developer diagnostic: it exposes server-time deltas, ad-debug buttons, and a **Clear save** button. The kit gates it on `isDev()` in [`src/skeleton/SkeletonApp.tsx`](src/skeleton/SkeletonApp.tsx), so it never appears in a deployed build and players never see it — it's there for you to watch the kit's SDK plumbing work and copy the call patterns. To drop it from the bundle entirely, remove the `sdk` entry from the `ALL_TABS` array and the `<SdkPanelTab />` branch in `SkeletonApp.tsx`, then delete `SdkPanelTab.tsx`. Replacing the skeleton with your own game removes it too.
+
+**Update the CLI to 7.6.0 or newer.** The game jam kit requires **RUN.game CLI version 7.6.0 or newer** to deploy. Before running `rundot deploy`, check the installed version and update if it's below 7.6.0:
 
 ```bash
 rundot --version   # must be >= 7.6.0
