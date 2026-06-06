@@ -23,10 +23,22 @@ You're helping a creator build an idle game on the **Idle Game Jam Kit**, a Run.
 - **Fail loud.** When an SDK or service call fails, throw or surface a typed error. Don't paper over failures with fallback values. Fire-and-forget is allowed only when annotated with a `// best-effort:` comment naming why.
 - **Original names only.** Module names, theme, content, and asset filenames must be original. Real game names appear only as go-play links in `docs/idle-genre.md`, never in shipped code or copy.
 - **Read the SDK docs, don't guess.** `.rundot-docs/` is the retrieval source of truth for the SDK surface you're using.
+- **Assets must exist as files under `public/`.** Every image, sound, or video the game references at runtime has to be a real file under `public/` (small) or `public/cdn-assets/` (large). A bare path in code with no backing file is not bundled by Vite and 404s in the deployed game — see [Adding images and other assets](#adding-images-and-other-assets).
 
 ## Build your own UI on the headless hook
 
 `useGeneratorCard(def)` is a headless hook: it owns the economy math (cost, rate, collect, automate) and hands you the state to render however you want. The skeleton's `GameTab` is one renderer over it. To build a distinctive game, write your own component against the hook instead of re-deriving the math. See [`docs/primitives-guide.md`](docs/primitives-guide.md).
+
+## Adding images and other assets
+
+Anything the game loads at runtime — images, audio, video — must exist as a real file in the build, and the deployed bundle is exactly what `npm run build` writes to `dist/`. Vite bundles only two kinds of files: those under `public/` (copied verbatim) and those pulled in through an `import`. A bare string path like `<img src="premium_skin.png" />` is neither — if no file backs it, the deploy ships without it and the asset 404s in the live game, even when `npm run dev` happened to resolve it.
+
+Two ways to ship one:
+
+- **Small (<100KB) — `public/`.** Put the file under `public/` (subfolders are fine) and reference it by its root-absolute path: `public/gold-coin.svg` → `/gold-coin.svg`, `public/businesses/espresso_bar.png` → `/businesses/espresso_bar.png`.
+- **Large (>100KB) — `public/cdn-assets/`.** Put the file under `public/cdn-assets/` and load it with `RundotGameAPI.cdn.fetchAssets('name.png')`. `rundot deploy` uploads that folder to the CDN and versions it for you. See [`public/cdn-assets/README.md`](public/cdn-assets/README.md).
+
+When you generate or add an asset, create the file under one of those folders **first**, then reference it by the path that follows. Never name a file in code and assume it resolves — if it isn't on disk under `public/`, it won't be in the deploy.
 
 ## Helping the creator tune
 
@@ -35,6 +47,8 @@ Don't hand-balance numbers blind. The kit ships a live tuning console (`src/dev/
 ## Before you deploy
 
 **The SDK smoke-test panel is dev-only.** The skeleton's second tab — the **SDK** tab, rendered by [`src/skeleton/SdkPanelTab.tsx`](src/skeleton/SdkPanelTab.tsx) — is a developer diagnostic: it exposes server-time deltas, ad-debug buttons, and a **Clear save** button. The kit gates it on `isDev()` in [`src/skeleton/SkeletonApp.tsx`](src/skeleton/SkeletonApp.tsx), so it never appears in a deployed build and players never see it — it's there for you to watch the kit's SDK plumbing work and copy the call patterns. To drop it from the bundle entirely, remove the `sdk` entry from the `ALL_TABS` array and the `<SdkPanelTab />` branch in `SkeletonApp.tsx`, then delete `SdkPanelTab.tsx`. Replacing the skeleton with your own game removes it too.
+
+**Check your assets ship.** Run `npm run build` and confirm every image, sound, and video the game references is present in `dist/`. An asset referenced by a path with no file under `public/` (or `public/cdn-assets/`) is not in the bundle and 404s in the live game — see [Adding images and other assets](#adding-images-and-other-assets).
 
 **Update the CLI to 7.6.0 or newer.** The game jam kit requires **RUN.game CLI version 7.6.0 or newer** to deploy. Before running `rundot deploy`, check the installed version and update if it's below 7.6.0:
 
