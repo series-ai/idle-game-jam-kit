@@ -15,6 +15,8 @@ To exercise the real game:
 - For automated browser interaction, drive that signed-in browser (e.g. via the Chrome MCP tools), not an isolated preview iframe.
 - Don't run a second preview server alongside `npm run dev` — it causes port collisions and stale-cache cross-talk with the playground.
 
+The preview iframe also runs `visibilityState: "hidden"`, so the browser pauses every `requestAnimationFrame` — the game loop and any rAF-driven animation (currency count-ups, idle ticks, transitions) do **not** advance in `mcp__Claude_Preview__*`. Don't try to verify game-loop or animation behavior there. Instead write a controlled-clock assembled-product test (render the real component with the real game provider and advance time deterministically, asserting the value changes), and hand the foregrounded-browser eyeball check to Matt.
+
 ## Type checking
 
 `npm run typecheck` (`tsc --noEmit`) is the fast correctness check. The production build (`tsc && vite build`) excludes test files, so a strict-mode violation in a test won't fail the build but will fail `npm test`. Prefer reading the source or running `typecheck` over asking a preview server for errors.
